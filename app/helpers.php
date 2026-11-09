@@ -1,0 +1,56 @@
+<?php
+
+if (!function_exists('month_name')) {
+    /**
+     * Get full month name from month number (1-12).
+     * Replaces Carbon::create()->month($m)->format('F') which broke in Carbon v3.
+     */
+    function month_name(int|string $month, string $format = 'F'): string
+    {
+        $m = (int) $month;
+        if ($m < 1 || $m > 12) return '';
+        return date($format, mktime(0, 0, 0, $m, 1));
+    }
+}
+
+if (!function_exists('payment_methods')) {
+    /**
+     * Single list of payment methods used by every payment dropdown in the system.
+     */
+    function payment_methods(): array
+    {
+        return [
+            'cash'          => 'Cash',
+            'bank_transfer' => 'Bank Transfer',
+            'jazzcash'      => 'JazzCash',
+            'easypaisa'     => 'Easypaisa',
+            'cheque'        => 'Cheque',
+            'other'         => 'Other',
+        ];
+    }
+}
+
+if (!function_exists('payment_method_label')) {
+    function payment_method_label(?string $method): string
+    {
+        if (!$method) return '—';
+        return payment_methods()[$method] ?? ucfirst(str_replace('_', ' ', $method));
+    }
+}
+
+if (!function_exists('whatsapp_url')) {
+    /**
+     * Build a wa.me link that opens the chat with the message pre-filled.
+     * Local Pakistani numbers (03xx...) are converted to international format (923xx...).
+     */
+    function whatsapp_url(?string $phone, string $message = ''): ?string
+    {
+        $digits = preg_replace('/\D/', '', (string) $phone);
+        if ($digits === '') return null;
+        if (str_starts_with($digits, '00')) $digits = substr($digits, 2);
+        elseif (str_starts_with($digits, '0')) $digits = '92' . substr($digits, 1);
+        elseif (strlen($digits) === 10 && str_starts_with($digits, '3')) $digits = '92' . $digits;
+
+        return 'https://wa.me/' . $digits . ($message !== '' ? '?text=' . rawurlencode($message) : '');
+    }
+}
