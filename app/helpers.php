@@ -19,10 +19,14 @@ if (!function_exists('org_name')) {
      */
     function org_name(?string $type = null): string
     {
+        // Fallbacks keep pages working even if the config is cached/outdated on the server
+        $masjid   = config('app.masjid_name')   ?: 'Jamia Masjid Anwar e Madina';
+        $madrassa = config('app.madrassa_name') ?: 'Jamia Zahidia Israr ul Uloom';
+
         return match ($type) {
-            'masjid'   => config('app.masjid_name'),
-            'madrassa' => config('app.madrassa_name'),
-            default    => config('app.masjid_name') . ' & ' . config('app.madrassa_name'),
+            'masjid'   => $masjid,
+            'madrassa' => $madrassa,
+            default    => $masjid . ' & ' . $madrassa,
         };
     }
 }
