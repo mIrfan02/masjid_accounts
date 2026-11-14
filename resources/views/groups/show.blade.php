@@ -92,9 +92,7 @@
                     </tbody>
                 </table>
             </div>
-            @if($memberships->hasPages())
-            <div class="card-body border-top">{{ $memberships->withQueryString()->links('pagination::bootstrap-5') }}</div>
-            @endif
+            @include('partials.pagination', ['paginator' => $memberships])
         </div>
     </div>
 
@@ -105,7 +103,7 @@
                 <table class="table table-sm mb-0">
                     <thead><tr><th>Date</th><th>Person</th><th>Type</th><th class="text-end">Amount</th></tr></thead>
                     <tbody>
-                        @forelse($group->fundTransactions()->active()->with('person')->latest('transaction_date')->take(15)->get() as $t)
+                        @forelse($transactions as $t)
                         <tr>
                             <td class="small text-muted">{{ $t->transaction_date->format('d M Y') }}</td>
                             <td class="small">{{ $t->donor_name }}{!! $t->is_secret ? ' <span class="badge bg-dark ms-1" title="Secret funder"><i class="fas fa-user-secret"></i></span>' : '' !!}</td>
@@ -122,6 +120,7 @@
                     </tbody>
                 </table>
             </div>
+            @include('partials.pagination', ['paginator' => $transactions])
         </div>
     </div>
 </div>

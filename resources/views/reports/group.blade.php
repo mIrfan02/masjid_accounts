@@ -36,7 +36,7 @@
         <div class="card stat-card">
             <div class="card-body text-center">
                 <p class="text-muted small mb-1">Active Members</p>
-                <h4 class="fw-bold text-primary mb-0">{{ $members->count() }}</h4>
+                <h4 class="fw-bold text-primary mb-0">{{ $members->total() }}</h4>
             </div>
         </div>
     </div>
@@ -84,7 +84,7 @@
             <tbody>
                 @forelse($memberContributions as $i => $mc)
                 <tr>
-                    <td class="text-muted small">{{ $i + 1 }}</td>
+                    <td class="text-muted small">{{ $members->firstItem() + $i }}</td>
                     <td>
                         <a href="{{ route('persons.show', $mc['membership']->person) }}" class="fw-semibold text-decoration-none small">
                             {{ $mc['membership']->person->full_name }}
@@ -112,5 +112,6 @@
             @endif
         </table>
     </div>
+    @include('partials.pagination', ['paginator' => $members])
 </div>
 @endsection

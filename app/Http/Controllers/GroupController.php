@@ -39,11 +39,14 @@ class GroupController extends Controller
             ->orderBy('joined_date', 'desc')
             ->paginate(20)->withQueryString();
 
+        $transactions = $group->fundTransactions()->active()->with('person')
+            ->latest('transaction_date')->paginate(20, ['*'], 'tx_page')->withQueryString();
+
         $totalFunding = $group->fundTransactions()->active()->sum('amount');
         $masjidFunding = $group->fundTransactions()->active()->masjid()->sum('amount');
         $madrassaFunding = $group->fundTransactions()->active()->madrassa()->sum('amount');
 
-        return view('groups.show', compact('group', 'memberships', 'totalFunding', 'masjidFunding', 'madrassaFunding'));
+        return view('groups.show', compact('group', 'memberships', 'transactions', 'totalFunding', 'masjidFunding', 'madrassaFunding'));
     }
 
     public function edit(Group $group)

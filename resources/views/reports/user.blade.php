@@ -137,7 +137,7 @@
     @endif
 
     <div class="card mb-4">
-        <div class="card-header fw-semibold"><i class="fas fa-hand-holding-usd me-2 text-muted"></i>Funds Recorded ({{ $transactions->count() }})</div>
+        <div class="card-header fw-semibold"><i class="fas fa-hand-holding-usd me-2 text-muted"></i>Funds Recorded ({{ $transactions->total() }})</div>
         <div class="table-responsive">
             <table class="table table-sm table-hover mb-0">
                 <thead><tr><th>Date</th><th>Org</th><th>Fund</th><th>Donor / Source</th><th>Notes</th><th class="text-end">Amount</th></tr></thead>
@@ -157,10 +157,11 @@
                 </tbody>
             </table>
         </div>
+        @include('partials.pagination', ['paginator' => $transactions])
     </div>
 
     <div class="card mb-4">
-        <div class="card-header fw-semibold"><i class="fas fa-user-graduate me-2 text-muted"></i>Student Fees Collected ({{ $feeRecords->count() }})</div>
+        <div class="card-header fw-semibold"><i class="fas fa-user-graduate me-2 text-muted"></i>Student Fees Collected ({{ $feeRecords->total() }})</div>
         <div class="table-responsive">
             <table class="table table-sm table-hover mb-0">
                 <thead><tr><th>Student</th><th>For Month</th><th>Paid On</th><th>Status</th><th class="text-end">Paid</th></tr></thead>
@@ -179,10 +180,11 @@
                 </tbody>
             </table>
         </div>
+        @include('partials.pagination', ['paginator' => $feeRecords])
     </div>
 
     <div class="card">
-        <div class="card-header fw-semibold"><i class="fas fa-receipt me-2 text-muted"></i>Expenses Entered ({{ $expenseList->count() }})</div>
+        <div class="card-header fw-semibold"><i class="fas fa-receipt me-2 text-muted"></i>Expenses Entered ({{ $expenseList->total() }})</div>
         <div class="table-responsive">
             <table class="table table-sm table-hover mb-0">
                 <thead><tr><th>Date</th><th>Org</th><th>Description</th><th>Method</th><th class="text-end">Amount</th></tr></thead>
@@ -201,6 +203,7 @@
                 </tbody>
             </table>
         </div>
+        @include('partials.pagination', ['paginator' => $expenseList])
     </div>
 @endif
 @endsection

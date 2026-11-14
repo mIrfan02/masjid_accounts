@@ -118,7 +118,7 @@ class FundTransactionService
         ];
     }
 
-    public function getOverallReport(array $filters = []): array
+    public function getOverallReport(array $filters = [], bool $paginate = true): array
     {
         $query = FundTransaction::active();
         if (!empty($filters['start_date'])) $query->where('transaction_date', '>=', $filters['start_date']);
@@ -134,7 +134,9 @@ class FundTransactionService
             'masjid_total' => (clone $query)->masjid()->sum('amount'),
             'madrassa_total' => (clone $query)->madrassa()->sum('amount'),
             'combined_total' => (clone $query)->sum('amount'),
-            'transactions' => (clone $query)->with(['person', 'student', 'boxLocation', 'createdBy'])->latest('transaction_date')->paginate(50),
+            'transactions' => $paginate
+                ? (clone $query)->with(['person', 'student', 'boxLocation', 'createdBy'])->latest('transaction_date')->paginate(50)->withQueryString()
+                : (clone $query)->with(['person', 'student', 'boxLocation', 'createdBy'])->latest('transaction_date')->get(),
         ];
     }
 }

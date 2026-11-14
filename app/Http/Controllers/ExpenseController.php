@@ -125,6 +125,7 @@ class ExpenseController extends Controller
         $month     = (int) $request->get('month', now()->month);
         $year      = (int) $request->get('year', now()->year);
         $report    = $this->service->getMonthlyReport($orgType, $month, $year);
+        $report['transactions'] = paginate_collection($report['transactions']);
         $monthName = Carbon::createFromDate($year, $month, 1)->format('F Y');
         $categories = Expense::CATEGORIES[$orgType] ?? [];
 

@@ -131,7 +131,7 @@
                 <tr><td colspan="7" class="text-center text-muted py-4">No expenses for this period.</td></tr>
                 @endforelse
             </tbody>
-            @if($report['transactions']->count())
+            @if($report['transactions']->total())
             <tfoot class="table-light">
                 <tr>
                     <td colspan="6" class="fw-bold text-end">Total Expenses</td>
@@ -141,5 +141,6 @@
             @endif
         </table>
     </div>
+    @include('partials.pagination', ['paginator' => $report['transactions']])
 </div>
 @endsection

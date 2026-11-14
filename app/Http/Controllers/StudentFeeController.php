@@ -28,8 +28,8 @@ class StudentFeeController extends Controller
         $unrecordedStudents = in_array($request->status, [null, '', 'unpaid'], true)
             ? Student::active()
                 ->whereDoesntHave('feeRecords', fn($q) => $q->where('month', $month)->where('year', $year))
-                ->orderBy('student_name')->get()
-            : collect();
+                ->orderBy('student_name')->paginate(25, ['*'], 'pending_page')->withQueryString()
+            : null;
 
         return view('student-fees.index', compact('records', 'summary', 'month', 'year', 'unrecordedStudents'));
     }

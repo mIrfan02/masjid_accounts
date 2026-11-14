@@ -45,9 +45,11 @@ class SpecialProjectController extends Controller
 
     public function show(SpecialProject $specialProject, Request $request)
     {
-        $specialProject->load(['fundings.person','expenses','createdBy']);
+        $specialProject->load('createdBy');
+        $fundings = $specialProject->fundings()->with(['person', 'project'])->latest('funding_date')->paginate(15, ['*'], 'fundings_page')->withQueryString();
+        $expenses = $specialProject->expenses()->latest('expense_date')->paginate(15, ['*'], 'expenses_page')->withQueryString();
         $persons = Person::active()->orderBy('full_name')->get();
-        return view('special-projects.show', compact('specialProject','persons'));
+        return view('special-projects.show', compact('specialProject','fundings','expenses','persons'));
     }
 
     public function edit(SpecialProject $specialProject)

@@ -97,7 +97,7 @@
                 <tr><td colspan="5" class="text-center text-muted py-4">No transactions for this period.</td></tr>
                 @endforelse
             </tbody>
-            @if($report['transactions']->count() > 0)
+            @if($report['transactions']->total() > 0)
             <tfoot class="table-light">
                 <tr>
                     <td colspan="4" class="fw-bold text-end">Total</td>
@@ -107,5 +107,6 @@
             @endif
         </table>
     </div>
+    @include('partials.pagination', ['paginator' => $report['transactions']])
 </div>
 @endsection

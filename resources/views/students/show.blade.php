@@ -123,7 +123,7 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse($student->feeRecords->sortByDesc(fn($r) => $r->year * 100 + $r->month) as $fee)
+                @forelse($feeRecords as $fee)
                 <tr>
                     <td class="small">{{ month_name($fee->month) }}</td>
                     <td class="small">{{ $fee->year }}</td>
@@ -138,7 +138,7 @@
                             <span class="badge badge-unpaid">Unpaid</span>
                         @endif
                     </td>
-                    <td class="small text-muted">{{ optional($fee->paid_date)->format('d M Y') ?? '—' }}</td>
+                    <td class="small text-muted">{{ optional($fee->payment_date)->format('d M Y') ?? '—' }}</td>
                     <td>
                         <a href="{{ route('student-fees.edit', $fee) }}" class="btn btn-sm btn-outline-primary">
                             <i class="fas fa-edit"></i>
@@ -151,5 +151,6 @@
             </tbody>
         </table>
     </div>
+    @include('partials.pagination', ['paginator' => $feeRecords])
 </div>
 @endsection

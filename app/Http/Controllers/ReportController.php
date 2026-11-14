@@ -25,6 +25,7 @@ class ReportController extends Controller
         $month = $request->get('month', now()->month);
         $year = $request->get('year', now()->year);
         $report = $this->transactionService->getMasjidMonthlyReport($month, $year);
+        $report['transactions'] = paginate_collection($report['transactions']);
         $monthName = Carbon::createFromDate($year, $month, 1)->format('F Y');
         return view('reports.masjid.monthly', compact('report', 'month', 'year', 'monthName'));
     }
@@ -59,6 +60,7 @@ class ReportController extends Controller
         $month = $request->get('month', now()->month);
         $year = $request->get('year', now()->year);
         $report = $this->transactionService->getMadrassaMonthlyReport($month, $year);
+        $report['transactions'] = paginate_collection($report['transactions']);
         $feeReport = $this->feeService->getMonthlyReport($month, $year);
         $monthName = Carbon::createFromDate($year, $month, 1)->format('F Y');
         return view('reports.madrassa.monthly', compact('report', 'feeReport', 'month', 'year', 'monthName'));
@@ -91,7 +93,8 @@ class ReportController extends Controller
     }
 
     // Person contributions filtered by date range, month and/or year (org filter applies to the list only)
-    private function personReportData(Request $request, Person $person): array
+    // $paginate: the web page shows pages of rows, the PDF needs every row
+    private function personReportData(Request $request, Person $person, bool $paginate = false): array
     {
         $person->load('activeGroups');
 
@@ -101,11 +104,14 @@ class ReportController extends Controller
             ->when($request->filled('month'),      fn($q) => $q->where('month', $request->month))
             ->when($request->filled('year'),       fn($q) => $q->where('year', $request->year));
 
-        $transactions = (clone $base)
+        $rows = fn($q, string $pageName) => $paginate
+            ? $q->paginate(25, ['*'], $pageName)->withQueryString()
+            : $q->get();
+
+        $transactions = $rows((clone $base)
             ->when($request->filled('org_filter'), fn($q) => $q->where('organization_type', $request->org_filter))
             ->with(['boxLocation'])
-            ->orderByDesc('transaction_date')
-            ->get();
+            ->orderByDesc('transaction_date'), 'tx_page');
 
         $masjidTotal   = (clone $base)->where('organization_type', 'masjid')->sum('amount');
         $madrassaTotal = (clone $base)->where('organization_type', 'madrassa')->sum('amount');
@@ -121,13 +127,14 @@ class ReportController extends Controller
         $byOrg = fn($q) => $q->when($request->filled('org_filter'),
             fn($q) => $q->whereIn('organization_type', [$request->org_filter, 'both']));
 
-        $eventDonations = $person->mehfilDonations()->where($byDate('donation_date'))
-            ->whereHas('mehfil', $byOrg)->with('mehfil')->orderByDesc('donation_date')->get();
-        $projectFundings = $person->projectFundings()->where($byDate('funding_date'))
-            ->whereHas('project', $byOrg)->with('project')->orderByDesc('funding_date')->get();
+        $eventsQuery = $person->mehfilDonations()->where($byDate('donation_date'))->whereHas('mehfil', $byOrg);
+        $projectsQuery = $person->projectFundings()->where($byDate('funding_date'))->whereHas('project', $byOrg);
 
-        $eventsTotal   = $eventDonations->sum('amount');
-        $projectsTotal = $projectFundings->sum('amount');
+        $eventDonations  = $rows((clone $eventsQuery)->with('mehfil')->orderByDesc('donation_date'), 'events_page');
+        $projectFundings = $rows((clone $projectsQuery)->with('project')->orderByDesc('funding_date'), 'projects_page');
+
+        $eventsTotal   = (clone $eventsQuery)->sum('amount');
+        $projectsTotal = (clone $projectsQuery)->sum('amount');
         $grandTotal    = $total + $eventsTotal + $projectsTotal;
 
         return compact('person', 'transactions', 'masjidTotal', 'madrassaTotal', 'total', 'periodLabel',
@@ -147,7 +154,7 @@ class ReportController extends Controller
 
     public function personReport(Request $request, Person $person)
     {
-        return view('reports.person', $this->personReportData($request, $person));
+        return view('reports.person', $this->personReportData($request, $person, paginate: true));
     }
 
     public function personReportPdf(Request $request, Person $person)
@@ -167,11 +174,11 @@ class ReportController extends Controller
     public function groupReport(Request $request, Group $group)
     {
         $year = $request->get('year', now()->year);
-        $members = $group->memberships()->with('person')->where('is_active', true)->get();
+        $members = $group->memberships()->with('person')->where('is_active', true)->paginate(25)->withQueryString();
         $masjidTotal = FundTransaction::active()->masjid()->where('group_id', $group->id)->forYear($year)->sum('amount');
         $madrassaTotal = FundTransaction::active()->madrassa()->where('group_id', $group->id)->forYear($year)->sum('amount');
 
-        $memberContributions = $members->map(function($m) use ($year) {
+        $memberContributions = $members->getCollection()->map(function($m) use ($year) {
             $masjid = FundTransaction::active()->notSecret()->masjid()->where('person_id', $m->person_id)->forYear($year)->sum('amount');
             $madrassa = FundTransaction::active()->notSecret()->madrassa()->where('person_id', $m->person_id)->forYear($year)->sum('amount');
             return ['membership' => $m, 'masjid' => $masjid, 'madrassa' => $madrassa, 'total' => $masjid + $madrassa];
@@ -199,7 +206,7 @@ class ReportController extends Controller
      * What each system user recorded in a month or a whole year:
      * funds collected, student fees collected and expenses entered.
      */
-    private function userReportData(Request $request): array
+    private function userReportData(Request $request, bool $paginate = false): array
     {
         $period = $request->get('period', 'month') === 'year' ? 'year' : 'month';
         $month  = (int) $request->get('month', now()->month);
@@ -228,29 +235,32 @@ class ReportController extends Controller
             return $data;
         }
 
-        $transactions = $funds()->where('created_by', $user->id)
-            ->with(['person', 'student', 'boxLocation'])->orderByDesc('transaction_date')->get();
-        $feeRecords = $fees()->where('recorded_by', $user->id)
-            ->with('student')->orderByDesc('payment_date')->get();
-        $expenseList = $expenses()->where('created_by', $user->id)
-            ->with(['staff', 'person'])->orderByDesc('expense_date')->get();
+        $userFunds    = fn() => $funds()->where('created_by', $user->id);
+        $userFees     = fn() => $fees()->where('recorded_by', $user->id);
+        $userExpenses = fn() => $expenses()->where('created_by', $user->id);
+        $rows = fn($q, string $pageName) => $paginate ? $q->paginate(25, ['*'], $pageName)->withQueryString() : $q->get();
+
+        // Totals come from the full period, not just the rows on the current page
+        $byFundType = $userFunds()->selectRaw('organization_type, fund_type, SUM(amount) as total')
+            ->groupBy('organization_type', 'fund_type')->get()
+            ->mapWithKeys(fn($r) => [ucfirst($r->organization_type) . ' — ' . $r->fund_type_label => (float) $r->total])
+            ->sortDesc();
 
         return $data + [
-            'transactions'  => $transactions,
-            'feeRecords'    => $feeRecords,
-            'expenseList'   => $expenseList,
-            'byFundType'    => $transactions->groupBy(fn($t) => ucfirst($t->organization_type) . ' — ' . $t->fund_type_label)
-                                    ->map->sum('amount')->sortDesc(),
-            'masjidTotal'   => $transactions->where('organization_type', 'masjid')->sum('amount'),
-            'madrassaTotal' => $transactions->where('organization_type', 'madrassa')->sum('amount'),
-            'feesTotal'     => $feeRecords->sum('amount_paid'),
-            'expensesTotal' => $expenseList->sum('amount'),
+            'transactions'  => $rows($userFunds()->with(['person', 'student', 'boxLocation'])->orderByDesc('transaction_date'), 'tx_page'),
+            'feeRecords'    => $rows($userFees()->with('student')->orderByDesc('payment_date'), 'fees_page'),
+            'expenseList'   => $rows($userExpenses()->with(['staff', 'person'])->orderByDesc('expense_date'), 'expenses_page'),
+            'byFundType'    => $byFundType,
+            'masjidTotal'   => $userFunds()->masjid()->sum('amount'),
+            'madrassaTotal' => $userFunds()->madrassa()->sum('amount'),
+            'feesTotal'     => $userFees()->sum('amount_paid'),
+            'expensesTotal' => $userExpenses()->sum('amount'),
         ];
     }
 
     public function userReport(Request $request)
     {
-        return view('reports.user', $this->userReportData($request));
+        return view('reports.user', $this->userReportData($request, paginate: true));
     }
 
     public function userReportPdf(Request $request)
@@ -273,7 +283,7 @@ class ReportController extends Controller
     public function overallPdf(Request $request)
     {
         $filters = $request->only(['start_date', 'end_date', 'month', 'year', 'organization_type', 'fund_type', 'person_id', 'group_id']);
-        $report = $this->transactionService->getOverallReport($filters);
+        $report = $this->transactionService->getOverallReport($filters, paginate: false);
         $pdf = Pdf::loadView('reports.pdf.overall', compact('report', 'filters'))->setPaper('a4', 'landscape');
         return $pdf->download('overall-report.pdf');
     }

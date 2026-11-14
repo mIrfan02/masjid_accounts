@@ -74,7 +74,7 @@
     <div class="col-lg-6">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span><i class="fas fa-hand-holding-heart text-success me-2"></i>Funding ({{ $specialProject->fundings->count() }})</span>
+                <span><i class="fas fa-hand-holding-heart text-success me-2"></i>Funding ({{ $fundings->total() }})</span>
                 <button class="btn btn-sm btn-success text-white" data-bs-toggle="modal" data-bs-target="#addFundingModal">
                     <i class="fas fa-plus me-1"></i>Add Funding
                 </button>
@@ -83,7 +83,7 @@
                 <table class="table table-sm mb-0">
                     <thead><tr><th>Donor</th><th>Date</th><th>Via</th><th>Notes</th><th class="text-end">Amount</th><th></th></tr></thead>
                     <tbody>
-                        @forelse($specialProject->fundings as $f)
+                        @forelse($fundings as $f)
                         <tr>
                             <td class="small fw-semibold">{{ $f->donor_display }}</td>
                             <td class="small text-muted">{{ $f->funding_date->format('d M Y') }}</td>
@@ -107,7 +107,7 @@
                         <tr><td colspan="6" class="text-center text-muted py-3 small">No funding yet.</td></tr>
                         @endforelse
                     </tbody>
-                    @if($specialProject->fundings->count())
+                    @if($fundings->total())
                     <tfoot class="table-light">
                         <tr><td colspan="4" class="fw-bold text-end">Total</td>
                         <td class="text-end amount fw-bold text-success">Rs. {{ number_format($specialProject->total_funded,0) }}</td><td></td></tr>
@@ -115,6 +115,7 @@
                     @endif
                 </table>
             </div>
+            @include('partials.pagination', ['paginator' => $fundings])
         </div>
     </div>
 
@@ -122,7 +123,7 @@
     <div class="col-lg-6">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span><i class="fas fa-receipt text-danger me-2"></i>Expenses ({{ $specialProject->expenses->count() }})</span>
+                <span><i class="fas fa-receipt text-danger me-2"></i>Expenses ({{ $expenses->total() }})</span>
                 <button class="btn btn-sm btn-danger text-white" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
                     <i class="fas fa-plus me-1"></i>Add Expense
                 </button>
@@ -131,7 +132,7 @@
                 <table class="table table-sm mb-0">
                     <thead><tr><th>Category</th><th>Paid To</th><th>Notes</th><th class="text-end">Amount</th><th></th></tr></thead>
                     <tbody>
-                        @forelse($specialProject->expenses as $e)
+                        @forelse($expenses as $e)
                         <tr>
                             <td class="small fw-semibold">{{ $e->category }}</td>
                             <td class="small text-muted">{{ $e->paid_to ?? '—' }}</td>
@@ -151,7 +152,7 @@
                         <tr><td colspan="5" class="text-center text-muted py-3 small">No expenses yet.</td></tr>
                         @endforelse
                     </tbody>
-                    @if($specialProject->expenses->count())
+                    @if($expenses->total())
                     <tfoot class="table-light">
                         <tr><td colspan="3" class="fw-bold text-end">Total</td>
                         <td class="text-end amount fw-bold text-danger">Rs. {{ number_format($specialProject->total_spent,0) }}</td><td></td></tr>
@@ -159,6 +160,7 @@
                     @endif
                 </table>
             </div>
+            @include('partials.pagination', ['paginator' => $expenses])
         </div>
     </div>
 </div>

@@ -65,12 +65,14 @@ class PersonController extends Controller
 
     public function show(Person $person)
     {
-        $person->load(['activeGroups', 'fundTransactions.boxLocation', 'fundTransactions.createdBy']);
-        $masjidTotal = $person->fundTransactions->where('organization_type', 'masjid')->where('is_voided', false)->sum('amount');
-        $madrassaTotal = $person->fundTransactions->where('organization_type', 'madrassa')->where('is_voided', false)->sum('amount');
+        $person->load('activeGroups');
+        $transactions = $person->fundTransactions()->active()->with(['boxLocation', 'createdBy'])
+            ->orderByDesc('transaction_date')->paginate(25)->withQueryString();
+        $masjidTotal = $person->masjidTransactions()->active()->sum('amount');
+        $madrassaTotal = $person->madrassaTransactions()->active()->sum('amount');
         $otherDonationsTotal = $person->mehfilDonations()->sum('amount') + $person->projectFundings()->sum('amount');
         $totalContributions = $masjidTotal + $madrassaTotal + $otherDonationsTotal;
-        return view('persons.show', compact('person', 'masjidTotal', 'madrassaTotal', 'otherDonationsTotal', 'totalContributions'));
+        return view('persons.show', compact('person', 'transactions', 'masjidTotal', 'madrassaTotal', 'otherDonationsTotal', 'totalContributions'));
     }
 
     public function edit(Person $person)

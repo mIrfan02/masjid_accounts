@@ -54,3 +54,18 @@ if (!function_exists('whatsapp_url')) {
         return 'https://wa.me/' . $digits . ($message !== '' ? '?text=' . rawurlencode($message) : '');
     }
 }
+
+if (!function_exists('paginate_collection')) {
+    /**
+     * Paginate an already-loaded collection (used where a service returns all rows for a PDF
+     * but the web page should show them page by page).
+     */
+    function paginate_collection(\Illuminate\Support\Collection $items, int $perPage = 25, string $pageName = 'page'): \Illuminate\Pagination\LengthAwarePaginator
+    {
+        $page = \Illuminate\Pagination\Paginator::resolveCurrentPage($pageName);
+        return (new \Illuminate\Pagination\LengthAwarePaginator(
+            $items->forPage($page, $perPage)->values(), $items->count(), $perPage, $page,
+            ['path' => request()->url(), 'pageName' => $pageName]
+        ))->withQueryString();
+    }
+}

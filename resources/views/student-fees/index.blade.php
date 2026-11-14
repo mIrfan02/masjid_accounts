@@ -163,12 +163,12 @@
     @endif
 </div>
 
-@if($unrecordedStudents->isNotEmpty())
+@if($unrecordedStudents && $unrecordedStudents->total())
 <div class="card mt-4 border-danger">
     <div class="card-header d-flex justify-content-between align-items-center">
         <span class="fw-semibold text-danger">
             <i class="fas fa-exclamation-circle me-2"></i>No Fee Recorded — {{ month_name($month) }} {{ $year }}
-            <span class="badge bg-danger ms-1">{{ $unrecordedStudents->count() }}</span>
+            <span class="badge bg-danger ms-1">{{ $unrecordedStudents->total() }}</span>
         </span>
         <span class="text-muted small">Send a reminder to guardians who have not paid yet</span>
     </div>
@@ -199,6 +199,7 @@
             </tbody>
         </table>
     </div>
+    @include('partials.pagination', ['paginator' => $unrecordedStudents])
 </div>
 @endif
 @endsection

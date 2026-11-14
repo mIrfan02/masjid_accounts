@@ -87,7 +87,7 @@
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span>Transaction History</span>
-                <span class="badge bg-secondary">{{ $person->fundTransactions->where('is_voided', false)->count() }} records</span>
+                <span class="badge bg-secondary">{{ $transactions->total() }} records</span>
             </div>
             <div class="table-responsive">
                 <table class="table table-sm mb-0">
@@ -100,7 +100,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($person->fundTransactions->where('is_voided', false)->sortByDesc('transaction_date') as $t)
+                        @forelse($transactions as $t)
                         <tr>
                             <td class="small text-muted">{{ $t->transaction_date->format('d M Y') }}</td>
                             <td><span class="badge {{ $t->organization_type === 'masjid' ? 'badge-masjid' : 'badge-madrassa' }}">{{ ucfirst($t->organization_type) }}</span></td>
@@ -113,6 +113,7 @@
                     </tbody>
                 </table>
             </div>
+            @include('partials.pagination', ['paginator' => $transactions])
         </div>
     </div>
 </div>

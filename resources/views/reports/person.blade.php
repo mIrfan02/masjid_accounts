@@ -113,7 +113,7 @@
             <div class="card-body">
                 <p class="text-muted small mb-1">Events &amp; Projects</p>
                 <h4 class="fw-bold amount text-warning">Rs. {{ number_format($eventsTotal + $projectsTotal, 0) }}</h4>
-                <p class="text-muted small mb-0">{{ $eventDonations->count() }} event · {{ $projectFundings->count() }} project</p>
+                <p class="text-muted small mb-0">{{ $eventDonations->total() }} event · {{ $projectFundings->total() }} project</p>
             </div>
         </div>
     </div>
@@ -122,7 +122,7 @@
             <div class="card-body">
                 <p class="text-muted small mb-1">Grand Total</p>
                 <h4 class="fw-bold text-success amount">Rs. {{ number_format($grandTotal, 0) }}</h4>
-                <p class="text-muted small mb-0">{{ $transactions->count() + $eventDonations->count() + $projectFundings->count() }} donations</p>
+                <p class="text-muted small mb-0">{{ $transactions->total() + $eventDonations->total() + $projectFundings->total() }} donations</p>
             </div>
         </div>
     </div>
@@ -144,7 +144,7 @@
 <!-- Transactions -->
 <div class="card">
     <div class="card-header d-flex justify-content-between">
-        <span><i class="fas fa-list me-2 text-muted"></i>Transactions ({{ $transactions->count() }})</span>
+        <span><i class="fas fa-list me-2 text-muted"></i>Transactions ({{ $transactions->total() }})</span>
         @if(request('org_filter'))
             <span class="badge {{ request('org_filter') === 'masjid' ? 'badge-masjid' : 'badge-madrassa' }}">
                 {{ ucfirst(request('org_filter')) }} Only
@@ -183,7 +183,7 @@
                 <tr><td colspan="7" class="text-center text-muted py-4">No transactions found.</td></tr>
                 @endforelse
             </tbody>
-            @if($transactions->count())
+            @if($transactions->total())
             <tfoot class="table-light">
                 <tr>
                     <td colspan="6" class="fw-bold text-end">Total</td>
@@ -193,6 +193,7 @@
             @endif
         </table>
     </div>
+    @include('partials.pagination', ['paginator' => $transactions])
 </div>
 
 @foreach([
@@ -202,7 +203,7 @@
      'date' => 'funding_date', 'for' => fn($r) => optional($r->project)->title, 'link' => fn($r) => $r->project ? route('special-projects.show', $r->project) : null],
 ] as $section)
 <div class="card mt-4">
-    <div class="card-header"><i class="fas fa-{{ $section['icon'] }} me-2 text-muted"></i>{{ $section['title'] }} ({{ $section['rows']->count() }})</div>
+    <div class="card-header"><i class="fas fa-{{ $section['icon'] }} me-2 text-muted"></i>{{ $section['title'] }} ({{ $section['rows']->total() }})</div>
     <div class="table-responsive">
         <table class="table table-hover mb-0">
             <thead><tr><th>Date</th><th>For</th><th>Via</th><th>Notes</th><th class="text-end">Amount</th></tr></thead>
@@ -221,13 +222,14 @@
                 <tr><td colspan="5" class="text-center text-muted py-3 small">None in this period.</td></tr>
                 @endforelse
             </tbody>
-            @if($section['rows']->count())
+            @if($section['rows']->total())
             <tfoot class="table-light">
                 <tr><td colspan="4" class="fw-bold text-end">Total</td><td class="text-end fw-bold amount text-success">Rs. {{ number_format($section['total'], 0) }}</td></tr>
             </tfoot>
             @endif
         </table>
     </div>
+    @include('partials.pagination', ['paginator' => $section['rows']])
 </div>
 @endforeach
 @endsection

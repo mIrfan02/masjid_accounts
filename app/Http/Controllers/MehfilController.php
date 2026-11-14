@@ -44,10 +44,13 @@ class MehfilController extends Controller
 
     public function show(Mehfil $mehfil)
     {
-        $mehfil->load(['donations.person','expenses','createdBy']);
+        $mehfil->load('createdBy');
+        // Two tables on one page, so each has its own page parameter
+        $donations = $mehfil->donations()->with(['person', 'mehfil'])->latest('donation_date')->paginate(15, ['*'], 'donations_page')->withQueryString();
+        $expenses  = $mehfil->expenses()->latest('expense_date')->paginate(15, ['*'], 'expenses_page')->withQueryString();
         $persons = Person::active()->orderBy('full_name')->get();
         $expenseCategories = Mehfil::EXPENSE_CATEGORIES;
-        return view('mehfils.show', compact('mehfil','persons','expenseCategories'));
+        return view('mehfils.show', compact('mehfil','donations','expenses','persons','expenseCategories'));
     }
 
     public function edit(Mehfil $mehfil)
