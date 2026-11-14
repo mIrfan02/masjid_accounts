@@ -45,7 +45,7 @@
                             <label class="form-label fw-semibold small">Subcategory</label>
                             <select name="subcategory" id="subcategory" class="form-select">
                                 <option value="">— None —</option>
-                                @foreach(\App\Models\Expense::SUBCATEGORIES[$expense->category] ?? [] as $val => $label)
+                                @foreach(\App\Models\Expense::subcategoriesFor($expense->organization_type)[$expense->category] ?? [] as $val => $label)
                                     <option value="{{ $val }}" {{ old('subcategory', $expense->subcategory) === $val ? 'selected' : '' }}>{{ $label }}</option>
                                 @endforeach
                             </select>
@@ -185,7 +185,7 @@
 <script>
 $(document).ready(function() {
     $('#staff_id').select2({ theme: 'bootstrap-5', placeholder: 'Select staff...', allowClear: true, width: '100%' });
-    const subcategoryData = @json(\App\Models\Expense::SUBCATEGORIES);
+    const subcategoryData = @json(\App\Models\Expense::subcategoriesFor($expense->organization_type));
     const categorySelect = document.getElementById('category');
 
     function updateFields() {

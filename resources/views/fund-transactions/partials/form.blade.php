@@ -113,6 +113,16 @@
     </div>
 </div>
 
+<div class="mb-3">
+    <label class="form-label fw-semibold small">Received Via <span class="text-danger">*</span></label>
+    <select name="payment_method" class="form-select @error('payment_method') is-invalid @enderror" required>
+        @foreach(payment_methods() as $val => $label)
+            <option value="{{ $val }}" {{ old('payment_method', $transaction->payment_method ?? 'cash') === $val ? 'selected' : '' }}>{{ $label }}</option>
+        @endforeach
+    </select>
+    @error('payment_method')<div class="invalid-feedback">{{ $message }}</div>@enderror
+</div>
+
 <div class="row">
     <div class="col-md-6">
         <div class="mb-3">

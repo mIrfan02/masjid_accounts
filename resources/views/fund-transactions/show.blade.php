@@ -13,6 +13,11 @@
         @endif
     </div>
     <div class="d-flex gap-2">
+        @if($transaction->person && !$transaction->is_voided && $transaction->whatsapp_url)
+        <a href="{{ $transaction->whatsapp_url }}" target="_blank" rel="noopener" class="btn text-white" style="background:#25D366">
+            <i class="fab fa-whatsapp me-1"></i>Send Receipt
+        </a>
+        @endif
         @if(!$transaction->is_voided)
         <a href="{{ route('fund-transactions.edit', $transaction) }}" class="btn btn-primary">
             <i class="fas fa-edit me-1"></i>Edit
@@ -47,6 +52,10 @@
                     <tr>
                         <th class="text-muted fw-normal small">Amount</th>
                         <td class="fw-bold text-success amount" style="font-size:1.1rem">Rs. {{ number_format($transaction->amount, 0) }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted fw-normal small">Received Via</th>
+                        <td>{{ payment_method_label($transaction->payment_method) }}</td>
                     </tr>
                     <tr>
                         <th class="text-muted fw-normal small">Transaction Date</th>

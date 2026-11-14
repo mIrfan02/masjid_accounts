@@ -57,7 +57,7 @@ class ExpenseController extends Controller
         $orgType  = $request->get('org', 'masjid');
         $staffList = Staff::active()->forOrg($orgType)->orderBy('name')->get();
         $categories    = Expense::CATEGORIES;
-        $subcategories = Expense::SUBCATEGORIES;
+        $subcategories = Expense::subcategoriesFor($orgType);
         $paymentMethods = payment_methods();
         return view('expenses.create', compact('orgType', 'staffList', 'categories', 'subcategories', 'paymentMethods'));
     }
@@ -87,7 +87,7 @@ class ExpenseController extends Controller
             ->where(fn($q) => $q->where('is_active', true)->orWhere('id', $expense->staff_id))
             ->orderBy('name')->get();
         $categories    = Expense::CATEGORIES;
-        $subcategories = Expense::SUBCATEGORIES;
+        $subcategories = Expense::subcategoriesFor($expense->organization_type);
         $paymentMethods = payment_methods();
         return view('expenses.edit', compact('expense', 'staffList', 'categories', 'subcategories', 'paymentMethods'));
     }

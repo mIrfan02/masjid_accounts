@@ -51,8 +51,12 @@
             <div class="value" style="color:#6b21a8">Rs. {{ number_format($madrassaTotal, 0) }}</div>
         </div>
         <div class="summary-box">
-            <div class="label">Total Contributions</div>
-            <div class="value" style="color:#1a472a">Rs. {{ number_format($total, 0) }}</div>
+            <div class="label">Events &amp; Projects</div>
+            <div class="value" style="color:#b45309">Rs. {{ number_format($eventsTotal + $projectsTotal, 0) }}</div>
+        </div>
+        <div class="summary-box">
+            <div class="label">Grand Total</div>
+            <div class="value" style="color:#1a472a">Rs. {{ number_format($grandTotal, 0) }}</div>
         </div>
         <div class="summary-box">
             <div class="label">Total Transactions</div>
@@ -68,6 +72,7 @@
                 <th>Organization</th>
                 <th>Fund Type</th>
                 <th>Month/Year</th>
+                <th>Via</th>
                 <th>Notes</th>
                 <th style="text-align:right">Amount</th>
             </tr>
@@ -80,22 +85,48 @@
                 <td><span class="badge badge-{{ $t->organization_type }}">{{ ucfirst($t->organization_type) }}</span></td>
                 <td>{{ $t->fund_type_label }}</td>
                 <td>{{ $t->month ? month_name($t->month, 'M').' '.$t->year : '—' }}</td>
+                <td>{{ payment_method_label($t->payment_method) }}</td>
                 <td>{{ $t->notes ?? '—' }}</td>
                 <td class="amount" style="text-align:right">Rs. {{ number_format($t->amount, 0) }}</td>
             </tr>
             @empty
-            <tr><td colspan="7" style="text-align:center;color:#9ca3af;padding:14px">No transactions found.</td></tr>
+            <tr><td colspan="8" style="text-align:center;color:#9ca3af;padding:14px">No transactions found.</td></tr>
             @endforelse
         </tbody>
         @if($transactions->count())
         <tfoot>
             <tr>
-                <td colspan="6" style="text-align:right">Total</td>
+                <td colspan="7" style="text-align:right">Total</td>
                 <td class="amount" style="text-align:right;color:#1a472a">Rs. {{ number_format($total, 0) }}</td>
             </tr>
         </tfoot>
         @endif
     </table>
+
+    @foreach([
+        ['Event / Mehfil Donations', $eventDonations, $eventsTotal, 'donation_date', fn($r) => optional($r->mehfil)->title],
+        ['Special Project Donations', $projectFundings, $projectsTotal, 'funding_date', fn($r) => optional($r->project)->title],
+    ] as [$title, $rows, $sectionTotal, $dateCol, $for])
+        @if($rows->count())
+        <h3 style="font-size:12px;margin:16px 0 6px;color:#1e3a5f">{{ $title }}</h3>
+        <table>
+            <thead><tr><th>#</th><th>Date</th><th>For</th><th>Via</th><th>Notes</th><th style="text-align:right">Amount</th></tr></thead>
+            <tbody>
+                @foreach($rows as $i => $r)
+                <tr>
+                    <td>{{ $i + 1 }}</td>
+                    <td>{{ $r->{$dateCol}->format('d M Y') }}</td>
+                    <td>{{ $for($r) ?? '—' }}</td>
+                    <td>{{ payment_method_label($r->payment_method) }}</td>
+                    <td>{{ $r->notes ?? '—' }}</td>
+                    <td class="amount" style="text-align:right">Rs. {{ number_format($r->amount, 0) }}</td>
+                </tr>
+                @endforeach
+            </tbody>
+            <tfoot><tr><td colspan="5" style="text-align:right">Total</td><td class="amount" style="text-align:right;color:#1a472a">Rs. {{ number_format($sectionTotal, 0) }}</td></tr></tfoot>
+        </table>
+        @endif
+    @endforeach
     <div class="footer">Masjid & Madrassa Funding Management System &nbsp;|&nbsp; Confidential &nbsp;|&nbsp; {{ now()->format('d M Y') }}</div>
 </body>
 </html>

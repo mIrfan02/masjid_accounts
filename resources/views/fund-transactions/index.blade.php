@@ -75,12 +75,13 @@
         <table class="table table-hover mb-0">
             <thead>
                 <tr>
-                    <th>#</th>
+                    <th>Ref</th>
                     <th>Date</th>
                     <th>Org</th>
                     <th>Fund Type</th>
                     <th>Person / Source</th>
                     <th>Month / Year</th>
+                    <th>Via</th>
                     <th class="text-end">Amount</th>
                     <th>Actions</th>
                 </tr>
@@ -113,6 +114,7 @@
                         {{ $t->month ? month_name($t->month, 'M') : '—' }}
                         {{ $t->year ?? '' }}
                     </td>
+                    <td class="small text-muted">{{ payment_method_label($t->payment_method) }}</td>
                     <td class="text-end amount fw-semibold {{ $t->is_voided ? 'text-decoration-line-through text-muted' : 'text-success' }}">
                         Rs. {{ number_format($t->amount, 0) }}
                     </td>
@@ -121,6 +123,9 @@
                             <a href="{{ route('fund-transactions.show', $t) }}" class="btn btn-sm btn-outline-info" title="View">
                                 <i class="fas fa-eye"></i>
                             </a>
+                            @if($t->person && !$t->is_voided)
+                                @include('partials.whatsapp', ['url' => $t->whatsapp_url, 'title' => 'Send receipt to donor on WhatsApp (Urdu)'])
+                            @endif
                             @if(!$t->is_voided)
                             <a href="{{ route('fund-transactions.edit', $t) }}" class="btn btn-sm btn-outline-primary" title="Edit">
                                 <i class="fas fa-edit"></i>
@@ -139,7 +144,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="8" class="text-center text-muted py-5">No transactions found.</td></tr>
+                <tr><td colspan="9" class="text-center text-muted py-5">No transactions found.</td></tr>
                 @endforelse
             </tbody>
         </table>

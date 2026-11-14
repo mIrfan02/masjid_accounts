@@ -139,7 +139,7 @@
                             <a href="{{ route('student-fees.edit', $fee) }}" class="btn btn-sm btn-outline-primary" title="Edit">
                                 <i class="fas fa-edit"></i>
                             </a>
-                            @include('student-fees._whatsapp', [
+                            @include('partials.whatsapp', [
                                 'url'   => $fee->whatsapp_url,
                                 'title' => $fee->payment_status === 'paid' ? 'Send payment receipt on WhatsApp' : 'Send pending fee reminder on WhatsApp',
                             ])
@@ -188,7 +188,7 @@
                         <div class="d-flex gap-1">
                             <a href="{{ route('student-fees.create', ['student_id' => $s->id, 'month' => $month, 'year' => $year]) }}"
                                class="btn btn-sm btn-outline-success" title="Record fee"><i class="fas fa-plus"></i></a>
-                            @include('student-fees._whatsapp', [
+                            @include('partials.whatsapp', [
                                 'url'   => $s->feeReminderWhatsappUrl($month, $year),
                                 'title' => 'Send pending fee reminder on WhatsApp',
                             ])

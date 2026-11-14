@@ -13,6 +13,12 @@ class ProjectFunding extends Model
     public function person()    { return $this->belongsTo(Person::class); }
     public function createdBy() { return $this->belongsTo(User::class, 'created_by'); }
 
+    public function getWhatsappUrlAttribute(): ?string
+    {
+        return \App\Support\WhatsAppMessage::otherDonationReceipt($this->person, $this->amount,
+            optional($this->project)->title ?? 'منصوبہ', $this->funding_date, $this->payment_method);
+    }
+
     public function getDonorDisplayAttribute(): string
     {
         return optional($this->person)->full_name ?? $this->donor_name ?? 'Anonymous';

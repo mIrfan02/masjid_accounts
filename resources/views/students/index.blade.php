@@ -34,7 +34,7 @@
         <table class="table table-hover mb-0">
             <thead>
                 <tr>
-                    <th>#</th>
+                    <th>Sr.</th>
                     <th>Student Name</th>
                     <th>Guardian</th>
                     <th>Phone</th>
@@ -46,7 +46,7 @@
             <tbody>
                 @forelse($students as $student)
                 <tr>
-                    <td class="text-muted small">{{ $student->id }}</td>
+                    <td class="text-muted small">{{ $students->firstItem() + $loop->index }}</td>
                     <td>
                         <a href="{{ route('students.show', $student) }}" class="fw-semibold text-decoration-none">{{ $student->student_name }}</a>
                     </td>

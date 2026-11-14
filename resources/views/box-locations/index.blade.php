@@ -35,7 +35,7 @@
         <table class="table table-hover mb-0">
             <thead>
                 <tr>
-                    <th>#</th>
+                    <th>Sr.</th>
                     <th>Box Name</th>
                     <th>Location</th>
                     <th>Business / Shop</th>
@@ -47,7 +47,7 @@
             <tbody>
                 @forelse($boxes as $box)
                 <tr>
-                    <td class="text-muted small">{{ $box->id }}</td>
+                    <td class="text-muted small">{{ $boxes->firstItem() + $loop->index }}</td>
                     <td>
                         <a href="{{ route('box-locations.show', $box) }}" class="fw-semibold text-decoration-none">
                             {{ $box->box_name }}

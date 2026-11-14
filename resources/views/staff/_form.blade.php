@@ -26,7 +26,7 @@
         <input type="text" name="designation" class="form-control" list="designation_list"
             value="{{ old('designation', $staff->designation) }}" placeholder="e.g. Teacher, Imam, Cleaner">
         <datalist id="designation_list">
-            @foreach(['Imam', 'Muezzin', 'Teacher', 'Qari', 'Cook', 'Cleaner', 'Guard', 'Accountant'] as $d)
+            @foreach(['Imam', 'Muezzin', 'Mudarris (Hifz)', 'Mualim (Dars-e-Nizami)', 'Teacher (School)', 'Qari', 'Cook', 'Cleaner', 'Guard', 'Accountant'] as $d)
                 <option value="{{ $d }}">
             @endforeach
         </datalist>

@@ -91,6 +91,7 @@
                     <th>Month / Year</th>
                     <th>Notes</th>
                     <th>By</th>
+                    <th>Via</th>
                     <th class="text-end">Amount</th>
                     <th>Actions</th>
                 </tr>
@@ -117,12 +118,16 @@
                         <span class="text-truncate d-block">{{ $t->notes ?? '—' }}</span>
                     </td>
                     <td class="small text-muted">{{ optional($t->createdBy)->name ?? '—' }}</td>
+                    <td class="small text-muted">{{ payment_method_label($t->payment_method) }}</td>
                     <td class="text-end amount fw-bold text-success">Rs. {{ number_format($t->amount, 0) }}</td>
                     <td>
                         <div class="d-flex gap-1">
                             <a href="{{ route('fund-transactions.edit', $t) }}" class="btn btn-sm btn-outline-primary" title="Edit">
                                 <i class="fas fa-edit"></i>
                             </a>
+                            @if($t->person && !$t->is_voided)
+                                @include('partials.whatsapp', ['url' => $t->whatsapp_url, 'title' => 'Send receipt to donor on WhatsApp (Urdu)'])
+                            @endif
                             @if(!$t->is_voided)
                             <form method="POST" action="{{ route('fund-transactions.void', $t) }}"
                                 onsubmit="return confirm('Void this transaction? It will be marked as cancelled.')">
@@ -137,7 +142,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="text-center text-muted py-5">
+                    <td colspan="9" class="text-center text-muted py-5">
                         <i class="fas fa-inbox fa-2x mb-2 d-block opacity-25"></i>
                         No transactions found.
                         <a href="{{ route('fund-transactions.create-unified', ['org' => $orgType]) }}">Add one now</a>

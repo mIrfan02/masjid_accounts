@@ -34,6 +34,7 @@ class FundTransactionRequest extends FormRequest
             'is_secret' => 'boolean',
             'secret_nickname' => 'nullable|required_if:is_secret,true|string|max:100',
             'amount' => 'required|numeric|min:0.01',
+            'payment_method' => 'nullable|in:' . implode(',', array_keys(payment_methods())),
             'transaction_date' => 'nullable|date',
             'month' => 'nullable|integer|min:1|max:12',
             'year' => 'nullable|integer|min:2000|max:2100',

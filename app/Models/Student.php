@@ -55,17 +55,7 @@ class Student extends Model
      */
     public function feeReminderWhatsappUrl(int $month, int $year): ?string
     {
-        $period = month_name($month) . ' ' . $year;
-        $lines = [
-            "Assalam-o-Alaikum {$this->guardian_name},",
-            '',
-            "This is a reminder that the fee of *{$this->student_name}* for *{$period}* is pending.",
-            '*Pending: Rs. ' . number_format($this->net_monthly_fee, 0) . '*',
-            '',
-            'Kindly pay at your earliest convenience. JazakAllah Khair.',
-            '— ' . config('app.name'),
-        ];
-        return whatsapp_url($this->guardian_phone, implode("\n", $lines));
+        return \App\Support\WhatsAppMessage::feeNotRecorded($this, $month, $year);
     }
 
     public function getFeeRecordForMonth(int $month, int $year): ?StudentFeeRecord

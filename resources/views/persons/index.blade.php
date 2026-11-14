@@ -14,10 +14,27 @@
 <div class="card">
     <div class="card-body border-bottom">
         <form method="GET" class="row g-2">
-            <div class="col-md-5">
+            <div class="col-md-3">
                 <input type="text" name="search" class="form-control" placeholder="Search by name or phone..." value="{{ request('search') }}">
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
+                <select name="month" class="form-select" title="Month for paid / pending status">
+                    @foreach(range(1,12) as $m)
+                        <option value="{{ $m }}" {{ $month == $m ? 'selected' : '' }}>{{ month_name($m) }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-1">
+                <input type="number" name="year" class="form-control" value="{{ $year }}" min="2000" max="2100">
+            </div>
+            <div class="col-md-2">
+                <select name="month_status" class="form-select">
+                    <option value="">Paid &amp; Pending</option>
+                    <option value="paid" {{ request('month_status') === 'paid' ? 'selected' : '' }}>Paid this month</option>
+                    <option value="pending" {{ request('month_status') === 'pending' ? 'selected' : '' }}>Pending this month</option>
+                </select>
+            </div>
+            <div class="col-md-2">
                 <select name="status" class="form-select">
                     <option value="">All Status</option>
                     <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
@@ -34,10 +51,11 @@
         <table class="table table-hover mb-0">
             <thead>
                 <tr>
-                    <th>#</th>
+                    <th>Sr.</th>
                     <th>Name</th>
                     <th>Phone</th>
                     <th>Groups</th>
+                    <th>{{ month_name($month, 'M') }} {{ $year }}</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -45,7 +63,7 @@
             <tbody>
                 @forelse($persons as $person)
                 <tr>
-                    <td class="text-muted small">{{ $person->id }}</td>
+                    <td class="text-muted small">{{ $persons->firstItem() + $loop->index }}</td>
                     <td>
                         <a href="{{ route('persons.show', $person) }}" class="fw-semibold text-decoration-none">{{ $person->full_name }}</a>
                     </td>
@@ -54,6 +72,16 @@
                         @foreach($person->activeGroups as $group)
                             <span class="badge bg-light text-dark border small">{{ $group->name }}</span>
                         @endforeach
+                    </td>
+                    <td>
+                        @if($person->month_paid > 0)
+                            <span class="badge badge-paid">Paid</span>
+                            @if($person->month_paid_shown > 0)
+                                <span class="small text-success amount">Rs. {{ number_format($person->month_paid_shown, 0) }}</span>
+                            @endif
+                        @else
+                            <span class="badge badge-unpaid">Pending</span>
+                        @endif
                     </td>
                     <td>
                         <span class="badge {{ $person->is_active ? 'badge-active' : 'badge-inactive' }}">
@@ -71,6 +99,10 @@
                             <a href="{{ route('reports.person', $person) }}" class="btn btn-sm btn-outline-success" title="Report">
                                 <i class="fas fa-chart-bar"></i>
                             </a>
+                            @include('partials.whatsapp', [
+                                'url'   => \App\Support\WhatsAppMessage::donorMonthStatus($person, (float) $person->month_paid, $month, $year),
+                                'title' => $person->month_paid > 0 ? 'Send payment received message (Urdu)' : 'Send pending amount reminder (Urdu)',
+                            ])
                             <form method="POST" action="{{ route('persons.toggle-status', $person) }}" class="d-inline">
                                 @csrf
                                 <button type="submit" class="btn btn-sm btn-outline-warning" title="{{ $person->is_active ? 'Deactivate' : 'Activate' }}">
@@ -81,7 +113,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="text-center text-muted py-5">No funders found.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted py-5">No funders found.</td></tr>
                 @endforelse
             </tbody>
         </table>

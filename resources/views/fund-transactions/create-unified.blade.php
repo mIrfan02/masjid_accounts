@@ -143,17 +143,28 @@
 
                     <hr class="my-3">
 
-                    {{-- Amount --}}
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small">Amount (Rs.) <span class="text-danger">*</span></label>
-                        <div class="input-group input-group-lg">
-                            <span class="input-group-text fw-bold">Rs.</span>
-                            <input type="number" name="amount"
-                                class="form-control @error('amount') is-invalid @enderror"
-                                value="{{ old('amount') }}" required min="1" step="1"
-                                placeholder="Enter amount">
+                    {{-- Amount + how it was received --}}
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-7">
+                            <label class="form-label fw-semibold small">Amount (Rs.) <span class="text-danger">*</span></label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text fw-bold">Rs.</span>
+                                <input type="number" name="amount"
+                                    class="form-control @error('amount') is-invalid @enderror"
+                                    value="{{ old('amount') }}" required min="1" step="1"
+                                    placeholder="Enter amount">
+                            </div>
+                            @error('amount')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                         </div>
-                        @error('amount')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold small">Received Via <span class="text-danger">*</span></label>
+                            <select name="payment_method" class="form-select form-select-lg @error('payment_method') is-invalid @enderror" required>
+                                @foreach(payment_methods() as $val => $label)
+                                    <option value="{{ $val }}" {{ old('payment_method', 'cash') === $val ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            @error('payment_method')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
                     </div>
 
                     {{-- Date + Month + Year row --}}

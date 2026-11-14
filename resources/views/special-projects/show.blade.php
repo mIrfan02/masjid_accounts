@@ -81,17 +81,21 @@
             </div>
             <div class="table-responsive">
                 <table class="table table-sm mb-0">
-                    <thead><tr><th>Donor</th><th>Date</th><th>Notes</th><th class="text-end">Amount</th><th></th></tr></thead>
+                    <thead><tr><th>Donor</th><th>Date</th><th>Via</th><th>Notes</th><th class="text-end">Amount</th><th></th></tr></thead>
                     <tbody>
                         @forelse($specialProject->fundings as $f)
                         <tr>
                             <td class="small fw-semibold">{{ $f->donor_display }}</td>
                             <td class="small text-muted">{{ $f->funding_date->format('d M Y') }}</td>
+                            <td class="small text-muted">{{ payment_method_label($f->payment_method) }}</td>
                             <td class="small text-muted" style="max-width:120px">
                                 <span class="text-truncate d-block">{{ $f->notes ?? '—' }}</span>
                             </td>
                             <td class="text-end amount fw-bold text-success">Rs. {{ number_format($f->amount,0) }}</td>
-                            <td>
+                            <td class="d-flex gap-1">
+                                @if($f->person)
+                                    @include('partials.whatsapp', ['url' => $f->whatsapp_url, 'title' => 'Send receipt to donor on WhatsApp (Urdu)'])
+                                @endif
                                 <form method="POST" action="{{ route('special-projects.fundings.delete', $f) }}"
                                     onsubmit="return confirm('Remove this funding entry?')">
                                     @csrf @method('DELETE')
@@ -100,12 +104,12 @@
                             </td>
                         </tr>
                         @empty
-                        <tr><td colspan="5" class="text-center text-muted py-3 small">No funding yet.</td></tr>
+                        <tr><td colspan="6" class="text-center text-muted py-3 small">No funding yet.</td></tr>
                         @endforelse
                     </tbody>
                     @if($specialProject->fundings->count())
                     <tfoot class="table-light">
-                        <tr><td colspan="3" class="fw-bold text-end">Total</td>
+                        <tr><td colspan="4" class="fw-bold text-end">Total</td>
                         <td class="text-end amount fw-bold text-success">Rs. {{ number_format($specialProject->total_funded,0) }}</td><td></td></tr>
                     </tfoot>
                     @endif

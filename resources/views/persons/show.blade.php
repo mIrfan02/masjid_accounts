@@ -17,22 +17,28 @@
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="card p-3">
             <p class="text-muted small mb-1">Phone</p>
             <p class="fw-semibold mb-0">{{ $person->phone_number ?? '—' }}</p>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="card p-3">
             <p class="text-muted small mb-1">Masjid Contributions</p>
             <p class="fw-bold text-primary mb-0 amount">Rs. {{ number_format($masjidTotal, 0) }}</p>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="card p-3">
             <p class="text-muted small mb-1">Madrassa Contributions</p>
             <p class="fw-bold mb-0 amount" style="color:#6b21a8">Rs. {{ number_format($madrassaTotal, 0) }}</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3">
+            <p class="text-muted small mb-1">Events &amp; Projects</p>
+            <p class="fw-bold text-warning mb-0 amount">Rs. {{ number_format($otherDonationsTotal, 0) }}</p>
         </div>
     </div>
 </div>

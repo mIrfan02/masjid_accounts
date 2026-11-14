@@ -51,6 +51,22 @@ class Person extends Model
         return $this->fundTransactions()->where('organization_type', 'madrassa');
     }
 
+    // Includes secret donations. Only for messages sent privately to the donor, never for display.
+    public function allFundTransactions()
+    {
+        return $this->hasMany(FundTransaction::class);
+    }
+
+    public function mehfilDonations()
+    {
+        return $this->hasMany(MehfilDonation::class);
+    }
+
+    public function projectFundings()
+    {
+        return $this->hasMany(ProjectFunding::class);
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);

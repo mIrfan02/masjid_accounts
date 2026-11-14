@@ -51,31 +51,7 @@ class StudentFeeRecord extends Model
      */
     public function getWhatsappUrlAttribute(): ?string
     {
-        $student = $this->student;
-        if (!$student) return null;
-
-        $period = month_name($this->month) . ' ' . $this->year;
-        $lines  = ["Assalam-o-Alaikum {$student->guardian_name},", ''];
-
-        if ($this->payment_status === 'paid') {
-            $lines[] = "We have received the fee of *{$student->student_name}* for *{$period}*.";
-            $lines[] = 'Fee: Rs. ' . number_format($this->amount_due, 0);
-            if ($this->discount > 0) $lines[] = 'Discount: Rs. ' . number_format($this->discount, 0);
-            $lines[] = 'Paid: Rs. ' . number_format($this->amount_paid, 0);
-            $lines[] = '';
-            $lines[] = 'JazakAllah Khair.';
-        } else {
-            $lines[] = "This is a reminder that the fee of *{$student->student_name}* for *{$period}* is pending.";
-            $lines[] = 'Fee: Rs. ' . number_format($this->amount_due, 0);
-            if ($this->discount > 0) $lines[] = 'Discount: Rs. ' . number_format($this->discount, 0);
-            if ($this->amount_paid > 0) $lines[] = 'Paid: Rs. ' . number_format($this->amount_paid, 0);
-            $lines[] = '*Pending: Rs. ' . number_format($this->remaining_amount, 0) . '*';
-            $lines[] = '';
-            $lines[] = 'Kindly pay at your earliest convenience. JazakAllah Khair.';
-        }
-        $lines[] = '— ' . config('app.name');
-
-        return whatsapp_url($student->guardian_phone, implode("\n", $lines));
+        return \App\Support\WhatsAppMessage::feeRecord($this);
     }
 
     public function getMonthNameAttribute(): string

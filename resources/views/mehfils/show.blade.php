@@ -68,7 +68,10 @@
                             <td class="small text-muted">{{ $d->donation_date->format('d M Y') }}</td>
                             <td class="small text-muted">{{ payment_method_label($d->payment_method) }}</td>
                             <td class="text-end amount fw-bold text-success">Rs. {{ number_format($d->amount,0) }}</td>
-                            <td>
+                            <td class="d-flex gap-1">
+                                @if($d->person)
+                                    @include('partials.whatsapp', ['url' => $d->whatsapp_url, 'title' => 'Send receipt to donor on WhatsApp (Urdu)'])
+                                @endif
                                 <form method="POST" action="{{ route('mehfils.donations.delete', $d) }}"
                                     onsubmit="return confirm('Remove this donation?')">
                                     @csrf @method('DELETE')

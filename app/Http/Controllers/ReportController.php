@@ -112,7 +112,26 @@ class ReportController extends Controller
         $total = $masjidTotal + $madrassaTotal;
         $periodLabel = $this->periodLabel($request);
 
-        return compact('person', 'transactions', 'masjidTotal', 'madrassaTotal', 'total', 'periodLabel');
+        // Event (Mehfil) and Special Project donations have only a date, so filter on that
+        $byDate = fn(string $col) => fn($q) => $q
+            ->when($request->filled('start_date'), fn($q) => $q->whereDate($col, '>=', $request->start_date))
+            ->when($request->filled('end_date'),   fn($q) => $q->whereDate($col, '<=', $request->end_date))
+            ->when($request->filled('month'),      fn($q) => $q->whereMonth($col, $request->month))
+            ->when($request->filled('year'),       fn($q) => $q->whereYear($col, $request->year));
+        $byOrg = fn($q) => $q->when($request->filled('org_filter'),
+            fn($q) => $q->whereIn('organization_type', [$request->org_filter, 'both']));
+
+        $eventDonations = $person->mehfilDonations()->where($byDate('donation_date'))
+            ->whereHas('mehfil', $byOrg)->with('mehfil')->orderByDesc('donation_date')->get();
+        $projectFundings = $person->projectFundings()->where($byDate('funding_date'))
+            ->whereHas('project', $byOrg)->with('project')->orderByDesc('funding_date')->get();
+
+        $eventsTotal   = $eventDonations->sum('amount');
+        $projectsTotal = $projectFundings->sum('amount');
+        $grandTotal    = $total + $eventsTotal + $projectsTotal;
+
+        return compact('person', 'transactions', 'masjidTotal', 'madrassaTotal', 'total', 'periodLabel',
+            'eventDonations', 'projectFundings', 'eventsTotal', 'projectsTotal', 'grandTotal');
     }
 
     private function periodLabel(Request $request): string
@@ -139,6 +158,7 @@ class ReportController extends Controller
             $data['masjidTotal']   = $data['transactions']->where('organization_type', 'masjid')->sum('amount');
             $data['madrassaTotal'] = $data['transactions']->where('organization_type', 'madrassa')->sum('amount');
             $data['total']         = $data['masjidTotal'] + $data['madrassaTotal'];
+            $data['grandTotal']    = $data['total'] + $data['eventsTotal'] + $data['projectsTotal'];
         }
         $pdf =Pdf::loadView('reports.pdf.person', $data)->setPaper('a4', 'portrait');
         return $pdf->download("person-report-{$person->full_name}.pdf");

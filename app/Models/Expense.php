@@ -63,6 +63,24 @@ class Expense extends Model
         ],
     ];
 
+    // Madrassa salaries use their own staff roles instead of the generic salary list
+    const MADRASSA_SALARY_SUBCATEGORIES = [
+        'mudarris_hifz'      => 'Mudarris (Hifz)',
+        'mualim_dars_nizami' => 'Mualim (Dars-e-Nizami)',
+        'school_teacher'     => 'Teacher (School)',
+        'cook'               => 'Cook',
+        'cleaner'            => 'Cleaner',
+        'guard'              => 'Guard',
+        'other'              => 'Other',
+    ];
+
+    public static function subcategoriesFor(string $orgType): array
+    {
+        $subs = self::SUBCATEGORIES;
+        if ($orgType === 'madrassa') $subs['salary'] = self::MADRASSA_SALARY_SUBCATEGORIES;
+        return $subs;
+    }
+
     // ── Relationships ─────────────────────────────────────────────────────────
     public function person()
     {
@@ -131,8 +149,10 @@ class Expense extends Model
     public function getSubcategoryLabelAttribute(): string
     {
         if (!$this->subcategory) return '';
-        return self::SUBCATEGORIES[$this->category][$this->subcategory]
-            ?? ucfirst($this->subcategory);
+        // Falls back to the generic list so older madrassa entries (e.g. school_staff) keep their label
+        return self::subcategoriesFor($this->organization_type)[$this->category][$this->subcategory]
+            ?? self::SUBCATEGORIES[$this->category][$this->subcategory]
+            ?? ucfirst(str_replace('_', ' ', $this->subcategory));
     }
 
     public function getFullDescriptionAttribute(): string

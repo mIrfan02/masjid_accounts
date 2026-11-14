@@ -34,7 +34,7 @@
         <table class="table table-hover mb-0">
             <thead>
                 <tr>
-                    <th>#</th>
+                    <th>Sr.</th>
                     <th>Group Name</th>
                     <th>Description</th>
                     <th>Active Members</th>
@@ -45,7 +45,7 @@
             <tbody>
                 @forelse($groups as $group)
                 <tr>
-                    <td class="text-muted small">{{ $group->id }}</td>
+                    <td class="text-muted small">{{ $groups->firstItem() + $loop->index }}</td>
                     <td>
                         <a href="{{ route('groups.show', $group) }}" class="fw-semibold text-decoration-none">{{ $group->name }}</a>
                     </td>

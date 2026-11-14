@@ -13,7 +13,13 @@ class PersonController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Person::withCount('groupMemberships');
+        $month = (int) $request->get('month', now()->month);
+        $year  = (int) $request->get('year', now()->year);
+        $inMonth = fn($q) => $q->active()->forMonth($month, $year);
+
+        $query = Person::withCount('groupMemberships')->with('activeGroups')
+            ->withSum(['allFundTransactions as month_paid' => $inMonth], 'amount')      // decides paid / pending
+            ->withSum(['fundTransactions as month_paid_shown' => $inMonth], 'amount'); // amount safe to display
 
         if ($request->filled('search')) {
             $query->search($request->search);
@@ -22,8 +28,11 @@ class PersonController extends Controller
             $query->where('is_active', $request->status === 'active');
         }
 
+        if ($request->get('month_status') === 'paid')    $query->having('month_paid', '>', 0);
+        if ($request->get('month_status') === 'pending') $query->havingRaw('COALESCE(month_paid, 0) = 0');
+
         $persons = $query->orderBy('full_name')->paginate(20)->withQueryString();
-        return view('persons.index', compact('persons'));
+        return view('persons.index', compact('persons', 'month', 'year'));
     }
 
     public function create()
@@ -59,8 +68,9 @@ class PersonController extends Controller
         $person->load(['activeGroups', 'fundTransactions.boxLocation', 'fundTransactions.createdBy']);
         $masjidTotal = $person->fundTransactions->where('organization_type', 'masjid')->where('is_voided', false)->sum('amount');
         $madrassaTotal = $person->fundTransactions->where('organization_type', 'madrassa')->where('is_voided', false)->sum('amount');
-        $totalContributions = $masjidTotal + $madrassaTotal;
-        return view('persons.show', compact('person', 'masjidTotal', 'madrassaTotal', 'totalContributions'));
+        $otherDonationsTotal = $person->mehfilDonations()->sum('amount') + $person->projectFundings()->sum('amount');
+        $totalContributions = $masjidTotal + $madrassaTotal + $otherDonationsTotal;
+        return view('persons.show', compact('person', 'masjidTotal', 'madrassaTotal', 'otherDonationsTotal', 'totalContributions'));
     }
 
     public function edit(Person $person)

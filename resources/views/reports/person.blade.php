@@ -74,7 +74,7 @@
 
 <!-- Totals -->
 <div class="row g-3 mb-4">
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="card stat-card {{ request('org_filter') === 'masjid' ? 'border-primary' : '' }}">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
@@ -90,7 +90,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="card stat-card {{ request('org_filter') === 'madrassa' ? '' : '' }}"
              style="{{ request('org_filter') === 'madrassa' ? 'border-color:#6b21a8' : '' }}">
             <div class="card-body">
@@ -108,12 +108,21 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Events &amp; Projects</p>
+                <h4 class="fw-bold amount text-warning">Rs. {{ number_format($eventsTotal + $projectsTotal, 0) }}</h4>
+                <p class="text-muted small mb-0">{{ $eventDonations->count() }} event · {{ $projectFundings->count() }} project</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
         <div class="card stat-card border-success">
             <div class="card-body">
-                <p class="text-muted small mb-1">Total Contributions</p>
-                <h4 class="fw-bold text-success amount">Rs. {{ number_format($total, 0) }}</h4>
-                <p class="text-muted small mb-0">{{ $transactions->count() }} transactions</p>
+                <p class="text-muted small mb-1">Grand Total</p>
+                <h4 class="fw-bold text-success amount">Rs. {{ number_format($grandTotal, 0) }}</h4>
+                <p class="text-muted small mb-0">{{ $transactions->count() + $eventDonations->count() + $projectFundings->count() }} donations</p>
             </div>
         </div>
     </div>
@@ -150,6 +159,7 @@
                     <th>Organization</th>
                     <th>Fund Type</th>
                     <th>Month/Year</th>
+                    <th>Via</th>
                     <th>Notes</th>
                     <th class="text-end">Amount</th>
                 </tr>
@@ -165,17 +175,18 @@
                     </td>
                     <td class="small">{{ $t->fund_type_label }}</td>
                     <td class="small text-muted">{{ $t->month ? month_name($t->month, 'M').' '.$t->year : '—' }}</td>
+                    <td class="small text-muted">{{ payment_method_label($t->payment_method) }}</td>
                     <td class="small text-muted">{{ $t->notes ?? '—' }}</td>
                     <td class="text-end amount fw-semibold">Rs. {{ number_format($t->amount, 0) }}</td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="text-center text-muted py-4">No transactions found.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted py-4">No transactions found.</td></tr>
                 @endforelse
             </tbody>
             @if($transactions->count())
             <tfoot class="table-light">
                 <tr>
-                    <td colspan="5" class="fw-bold text-end">Total</td>
+                    <td colspan="6" class="fw-bold text-end">Total</td>
                     <td class="text-end fw-bold amount text-success">Rs. {{ number_format($total, 0) }}</td>
                 </tr>
             </tfoot>
@@ -183,4 +194,40 @@
         </table>
     </div>
 </div>
+
+@foreach([
+    ['title' => 'Event / Mehfil Donations', 'icon' => 'star', 'rows' => $eventDonations, 'total' => $eventsTotal,
+     'date' => 'donation_date', 'for' => fn($r) => optional($r->mehfil)->title, 'link' => fn($r) => $r->mehfil ? route('mehfils.show', $r->mehfil) : null],
+    ['title' => 'Special Project Donations', 'icon' => 'project-diagram', 'rows' => $projectFundings, 'total' => $projectsTotal,
+     'date' => 'funding_date', 'for' => fn($r) => optional($r->project)->title, 'link' => fn($r) => $r->project ? route('special-projects.show', $r->project) : null],
+] as $section)
+<div class="card mt-4">
+    <div class="card-header"><i class="fas fa-{{ $section['icon'] }} me-2 text-muted"></i>{{ $section['title'] }} ({{ $section['rows']->count() }})</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Date</th><th>For</th><th>Via</th><th>Notes</th><th class="text-end">Amount</th></tr></thead>
+            <tbody>
+                @forelse($section['rows'] as $r)
+                <tr>
+                    <td class="small text-muted">{{ $r->{$section['date']}->format('d M Y') }}</td>
+                    <td class="small">
+                        @if($section['link']($r))<a href="{{ $section['link']($r) }}" class="text-decoration-none">{{ $section['for']($r) }}</a>@else — @endif
+                    </td>
+                    <td class="small text-muted">{{ payment_method_label($r->payment_method) }}</td>
+                    <td class="small text-muted">{{ $r->notes ?? '—' }}</td>
+                    <td class="text-end amount fw-semibold">Rs. {{ number_format($r->amount, 0) }}</td>
+                </tr>
+                @empty
+                <tr><td colspan="5" class="text-center text-muted py-3 small">None in this period.</td></tr>
+                @endforelse
+            </tbody>
+            @if($section['rows']->count())
+            <tfoot class="table-light">
+                <tr><td colspan="4" class="fw-bold text-end">Total</td><td class="text-end fw-bold amount text-success">Rs. {{ number_format($section['total'], 0) }}</td></tr>
+            </tfoot>
+            @endif
+        </table>
+    </div>
+</div>
+@endforeach
 @endsection

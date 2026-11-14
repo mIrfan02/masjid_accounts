@@ -15,7 +15,7 @@ class FundTransaction extends Model
         'organization_type', 'fund_type', 'donation_type',
         'person_id', 'group_id', 'student_id', 'box_location_id',
         'is_secret', 'secret_nickname',
-        'amount', 'transaction_date', 'month', 'year',
+        'amount', 'payment_method', 'transaction_date', 'month', 'year',
         'notes', 'created_by', 'updated_by', 'is_voided'
     ];
 
@@ -118,6 +118,12 @@ class FundTransaction extends Model
             ?? optional($this->boxLocation)->box_name
             ?? optional($this->student)->student_name
             ?? '—';
+    }
+
+    // Urdu receipt to the donor; only possible when a person with a phone is linked
+    public function getWhatsappUrlAttribute(): ?string
+    {
+        return \App\Support\WhatsAppMessage::donationReceipt($this);
     }
 
     public function scopeNotSecret($query)

@@ -192,7 +192,7 @@ $(document).ready(function() {
         if (opt.data('name') && !paidTo.val()) paidTo.val(opt.data('name'));
     });
 
-    const subcategoryData = @json(\App\Models\Expense::SUBCATEGORIES);
+    const subcategoryData = @json(\App\Models\Expense::subcategoriesFor($orgType));
 
     const categorySelect = document.getElementById('category');
     const subcategorySelect = document.getElementById('subcategory');
