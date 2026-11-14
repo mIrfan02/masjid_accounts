@@ -30,12 +30,13 @@
 </head>
 <body>
     <div class="header">
+        <div style="font-size:13px;font-weight:bold;letter-spacing:0.03em;margin-bottom:4px;">{{ org_name('masjid') }}</div>
         <h1>Masjid Monthly Report</h1>
         <p>Period: {{ $monthName }} &nbsp;|&nbsp; Generated: {{ now()->format('d M Y, H:i') }}</p>
     </div>
 
     <div class="meta">
-        <span>Organization: <strong>Masjid</strong></span>
+        <span>Organization: <strong>{{ org_name('masjid') }}</strong></span>
         <span>Report Type: Monthly</span>
         <span>Period: <strong>{{ $monthName }}</strong></span>
     </div>
@@ -102,7 +103,7 @@
     </table>
 
     <div class="footer">
-        Masjid & Madrassa Funding Management System &nbsp;|&nbsp; Confidential &nbsp;|&nbsp; {{ now()->format('d M Y') }}
+        {{ org_name('masjid') }} &nbsp;|&nbsp; Confidential &nbsp;|&nbsp; {{ now()->format('d M Y') }}
     </div>
 </body>
 </html>

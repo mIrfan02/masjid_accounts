@@ -37,6 +37,7 @@
 </head>
 <body>
     <div class="header">
+        <div style="font-size:13px;font-weight:bold;letter-spacing:0.03em;margin-bottom:4px;">{{ org_name() }}</div>
         <h1>Special Project Report: {{ $specialProject->title }}</h1>
         <p>
             Organization: {{ ucfirst($specialProject->organization_type) }}
@@ -151,6 +152,6 @@
         @endif
     </table>
 
-    <div class="footer">Masjid &amp; Madrassa Accounts &nbsp;|&nbsp; Confidential &nbsp;|&nbsp; {{ now()->format('d M Y') }}</div>
+    <div class="footer">{{ org_name() }} &nbsp;|&nbsp; Confidential &nbsp;|&nbsp; {{ now()->format('d M Y') }}</div>
 </body>
 </html>

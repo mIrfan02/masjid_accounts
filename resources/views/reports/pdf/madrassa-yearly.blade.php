@@ -29,6 +29,7 @@
 </head>
 <body>
     <div class="header">
+        <div style="font-size:13px;font-weight:bold;letter-spacing:0.03em;margin-bottom:4px;">{{ org_name('madrassa') }}</div>
         <h1>Madrassa Yearly Report — {{ $year }}</h1>
         <p>Generated: {{ now()->format('d M Y, H:i') }}</p>
     </div>
@@ -77,6 +78,6 @@
             </tr>
         </tfoot>
     </table>
-    <div class="footer">Masjid & Madrassa Funding Management System &nbsp;|&nbsp; {{ now()->format('d M Y') }}</div>
+    <div class="footer">{{ org_name('madrassa') }} &nbsp;|&nbsp; {{ now()->format('d M Y') }}</div>
 </body>
 </html>

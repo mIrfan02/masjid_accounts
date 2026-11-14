@@ -35,6 +35,7 @@
 </head>
 <body>
     <div class="header">
+        <div style="font-size:13px;font-weight:bold;letter-spacing:0.03em;margin-bottom:4px;">{{ org_name($orgType) }}</div>
         <h1>{{ ucfirst($orgType) }} Yearly Expense Report — {{ $year }}</h1>
         <p>Generated: {{ now()->format('d M Y, H:i') }} PKT</p>
     </div>
@@ -99,7 +100,7 @@
     </table>
 
     <div class="footer">
-        Masjid &amp; Madrassa Funding Management System &nbsp;|&nbsp; {{ now()->format('d M Y') }}
+        {{ org_name($orgType) }} &nbsp;|&nbsp; {{ now()->format('d M Y') }}
     </div>
 </body>
 </html>

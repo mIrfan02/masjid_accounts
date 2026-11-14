@@ -13,6 +13,20 @@ if (!function_exists('month_name')) {
     }
 }
 
+if (!function_exists('org_name')) {
+    /**
+     * Official name of the organization: 'masjid', 'madrassa', or null/anything else for both.
+     */
+    function org_name(?string $type = null): string
+    {
+        return match ($type) {
+            'masjid'   => config('app.masjid_name'),
+            'madrassa' => config('app.madrassa_name'),
+            default    => config('app.masjid_name') . ' & ' . config('app.madrassa_name'),
+        };
+    }
+}
+
 if (!function_exists('payment_methods')) {
     /**
      * Single list of payment methods used by every payment dropdown in the system.

@@ -26,6 +26,7 @@
 </head>
 <body>
     <div class="header">
+        <div style="font-size:13px;font-weight:bold;letter-spacing:0.03em;margin-bottom:4px;">{{ org_name() }}</div>
         <h1>User Collection Report</h1>
         <p>{{ $user ? $user->name : 'All users' }} &nbsp;|&nbsp; Period: {{ $periodLabel }} &nbsp;|&nbsp; Generated: {{ now()->format('d M Y, H:i') }}</p>
     </div>
@@ -121,6 +122,6 @@
         </table>
     @endif
 
-    <div class="footer">{{ config('app.name') }} — User Collection Report</div>
+    <div class="footer">{{ org_name() }} — User Collection Report</div>
 </body>
 </html>

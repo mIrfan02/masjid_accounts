@@ -33,6 +33,7 @@
 </head>
 <body>
     <div class="header">
+        <div style="font-size:13px;font-weight:bold;letter-spacing:0.03em;margin-bottom:4px;">{{ org_name('madrassa') }}</div>
         <h1>Madrassa Monthly Report</h1>
         <p>Period: {{ $monthName }} &nbsp;|&nbsp; Generated: {{ now()->format('d M Y, H:i') }}</p>
     </div>
@@ -103,6 +104,6 @@
     </table>
     @endif
 
-    <div class="footer">Masjid & Madrassa Funding Management System &nbsp;|&nbsp; {{ now()->format('d M Y') }}</div>
+    <div class="footer">{{ org_name('madrassa') }} &nbsp;|&nbsp; {{ now()->format('d M Y') }}</div>
 </body>
 </html>

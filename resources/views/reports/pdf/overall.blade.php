@@ -28,6 +28,7 @@
 </head>
 <body>
     <div class="header">
+        <div style="font-size:13px;font-weight:bold;letter-spacing:0.03em;margin-bottom:4px;">{{ org_name() }}</div>
         <h1>Overall Funding Report</h1>
         <p>Generated: {{ now()->format('d M Y, H:i') }}</p>
     </div>
@@ -95,6 +96,6 @@
             </tr>
         </tfoot>
     </table>
-    <div class="footer">Masjid & Madrassa Funding Management System &nbsp;|&nbsp; Confidential &nbsp;|&nbsp; {{ now()->format('d M Y') }}</div>
+    <div class="footer">{{ org_name() }} &nbsp;|&nbsp; Confidential &nbsp;|&nbsp; {{ now()->format('d M Y') }}</div>
 </body>
 </html>

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') — Masjid & Madrassa Accounts</title>
+    <title>@yield('title', 'Dashboard') — {{ org_name() }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
@@ -75,8 +75,8 @@
             <div class="d-flex align-items-center gap-2">
                 <i class="fas fa-mosque text-warning fa-lg"></i>
                 <div>
-                    <h6>Masjid & Madrassa</h6>
-                    <p>Accounts System</p>
+                    <h6>{{ org_name('masjid') }}</h6>
+                    <p>{{ org_name('madrassa') }}</p>
                 </div>
             </div>
         </div>
@@ -281,9 +281,42 @@
                 </div>
             @endif
 
+            @if(session('duplicate'))
+                <div class="alert alert-warning alert-dismissible fade show mb-3" role="alert" style="background:#fef3c7;color:#92400e;">
+                    <i class="fas fa-exclamation-triangle me-2"></i><strong>Donation already added.</strong>
+                    {{ session('duplicate.message') }}
+                    <a href="{{ session('duplicate.edit_url') }}" class="btn btn-sm btn-warning ms-2">
+                        <i class="fas fa-edit me-1"></i>Edit Existing Donation
+                    </a>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+
             @yield('content')
         </div>
     </div>
+
+    @if(session('duplicate'))
+        <div class="modal fade" id="duplicateModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header" style="background:#fef3c7;">
+                        <h5 class="modal-title text-warning-emphasis">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Donation Already Added
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">{{ session('duplicate.message') }}</div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                        <a href="{{ session('duplicate.edit_url') }}" class="btn btn-warning">
+                            <i class="fas fa-edit me-1"></i>Edit &amp; Update Donation
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
@@ -298,6 +331,9 @@
                 bsAlert.close();
             });
         }, 4000);
+        @if(session('duplicate'))
+            new bootstrap.Modal(document.getElementById('duplicateModal')).show();
+        @endif
     </script>
     @stack('scripts')
 </body>

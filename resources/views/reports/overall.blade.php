@@ -4,7 +4,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h4 class="fw-bold mb-0">Overall Report</h4>
-        <p class="text-muted small mb-0">Combined Masjid & Madrassa funding</p>
+        <p class="text-muted small mb-0">Combined funding — {{ org_name() }}</p>
     </div>
     <a href="{{ route('reports.overall.pdf') . (request()->all() ? '?' . http_build_query(request()->except('_token')) : '') }}" class="btn btn-danger" target="_blank">
         <i class="fas fa-file-pdf me-2"></i>Download PDF

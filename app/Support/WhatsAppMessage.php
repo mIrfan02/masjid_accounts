@@ -47,10 +47,11 @@ class WhatsAppMessage
         return 'Rs. ' . number_format((float) $amount, 0);
     }
 
-    private static function link(?string $phone, array $lines): ?string
+    // $org: 'masjid', 'madrassa', or null to sign with both names
+    private static function link(?string $phone, array $lines, ?string $org = null): ?string
     {
         $lines[] = '';
-        $lines[] = '— ' . config('app.name');
+        $lines[] = '— ' . org_name($org);
         return whatsapp_url($phone, implode("\n", $lines));
     }
 
@@ -81,7 +82,7 @@ class WhatsAppMessage
             $lines[] = '';
             $lines[] = 'براہ کرم جلد از جلد ادائیگی فرمائیں۔ جزاک اللہ خیراً';
         }
-        return self::link($student->guardian_phone, $lines);
+        return self::link($student->guardian_phone, $lines, 'madrassa');
     }
 
     // Month with no fee record at all
@@ -95,7 +96,7 @@ class WhatsAppMessage
             '*بقایا رقم: ' . self::rs($student->net_monthly_fee) . '*',
             '',
             'براہ کرم جلد از جلد ادائیگی فرمائیں۔ جزاک اللہ خیراً',
-        ]);
+        ], 'madrassa');
     }
 
     // ── Donors ───────────────────────────────────────────────────────────────
@@ -110,14 +111,14 @@ class WhatsAppMessage
         $lines = [
             "السلام علیکم {$person->full_name}،",
             '',
-            'آپ کی ' . (self::ORGS[$t->organization_type] ?? '') . " کے {$fund} کی رقم *" . self::rs($t->amount) . '* موصول ہو گئی ہے اور سسٹم میں درج کر لی گئی ہے۔',
+            'آپ کی *' . org_name($t->organization_type) . "* کے {$fund} کی رقم *" . self::rs($t->amount) . '* موصول ہو گئی ہے اور سسٹم میں درج کر لی گئی ہے۔',
             'تاریخ: ' . $t->transaction_date->format('d-m-Y'),
         ];
         if ($t->month && $t->year)  $lines[] = 'مہینہ: ' . self::period($t->month, $t->year);
         if ($t->payment_method)     $lines[] = 'طریقہ ادائیگی: ' . (self::PAYMENT_METHODS[$t->payment_method] ?? $t->payment_method);
         $lines[] = '';
         $lines[] = 'اللہ تعالیٰ آپ کو جزائے خیر عطا فرمائے۔';
-        return self::link($person->phone_number, $lines);
+        return self::link($person->phone_number, $lines, $t->organization_type);
     }
 
     // Receipt for an event / project donation

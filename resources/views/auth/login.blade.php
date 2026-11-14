@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login — Masjid & Madrassa Accounts</title>
+    <title>Login — {{ org_name() }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -25,8 +25,8 @@
                 <div class="login-card">
                     <div class="login-header">
                         <div class="mb-2"><i class="fas fa-mosque fa-2x text-white"></i></div>
-                        <h1>Masjid & Madrassa</h1>
-                        <p>Funding Management System</p>
+                        <h1>{{ org_name('masjid') }}</h1>
+                        <p>{{ org_name('madrassa') }}</p>
                     </div>
                     <div class="login-body">
                         @if($errors->any())
@@ -64,7 +64,7 @@
                         </form>
                     </div>
                 </div>
-                <p class="text-center text-white mt-3 opacity-75 small">© {{ date('Y') }} Masjid & Madrassa Accounts</p>
+                <p class="text-center text-white mt-3 opacity-75 small">© {{ date('Y') }} {{ org_name() }}</p>
             </div>
         </div>
     </div>

@@ -136,12 +136,24 @@ class FundTransactionController extends Controller
     public function store(FundTransactionRequest $request)
     {
         $data = $request->validated();
+
+        $alsoOther = $request->boolean('also_donate_to_other') && $request->filled('other_org_amount') && $request->other_org_amount > 0;
+        $otherOrg  = ($data['organization_type'] === 'masjid') ? 'madrassa' : 'masjid';
+
+        // One donation per person, per organization + fund, per month/year
+        if ($dup = $this->findDuplicate($data)) {
+            return $this->duplicateResponse($dup);
+        }
+        if ($alsoOther && $dup = $this->findDuplicate(['organization_type' => $otherOrg, 'fund_type' => $request->other_org_fund_type ?? 'welfare'] + $data)) {
+            return $this->duplicateResponse($dup);
+        }
+
         $this->service->create($data);
 
         // If "also_donate_to_other" is checked, create a second transaction for the other org
-        if ($request->boolean('also_donate_to_other') && $request->filled('other_org_amount') && $request->other_org_amount > 0) {
+        if ($alsoOther) {
             $otherOrgData = $data;
-            $otherOrgData['organization_type'] = ($data['organization_type'] === 'masjid') ? 'madrassa' : 'masjid';
+            $otherOrgData['organization_type'] = $otherOrg;
             $otherOrgData['fund_type']   = $request->other_org_fund_type ?? 'welfare';
             $otherOrgData['amount']      = $request->other_org_amount;
             $otherOrgData['notes']       = $request->other_org_notes ?? null;
@@ -167,6 +179,9 @@ class FundTransactionController extends Controller
 
     public function update(FundTransactionRequest $request, FundTransaction $fundTransaction)
     {
+        if ($dup = $this->findDuplicate($request->validated(), $fundTransaction->id)) {
+            return $this->duplicateResponse($dup);
+        }
         $this->service->update($fundTransaction, $request->validated());
         return redirect()->route('fund-transactions.index')->with('success', 'Transaction updated.');
     }
@@ -181,5 +196,39 @@ class FundTransactionController extends Controller
     {
         $this->service->delete($fundTransaction);
         return redirect()->route('fund-transactions.index')->with('success', 'Transaction deleted.');
+    }
+
+    /**
+     * An active donation already recorded for the same person, organization, fund type, month and year.
+     */
+    private function findDuplicate(array $data, ?int $ignoreId = null): ?FundTransaction
+    {
+        if (empty($data['person_id']) || empty($data['month']) || empty($data['year'])) {
+            return null;
+        }
+
+        return FundTransaction::active()
+            ->with('person')
+            ->where('person_id', $data['person_id'])
+            ->where('organization_type', $data['organization_type'])
+            ->where('fund_type', $data['fund_type'])
+            ->where('month', $data['month'])
+            ->where('year', $data['year'])
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->first();
+    }
+
+    private function duplicateResponse(FundTransaction $dup)
+    {
+        $fund = ucwords(str_replace('_', ' / ', $dup->fund_type));
+        $name = $dup->person?->full_name ?? 'this person';
+
+        return back()->withInput()->with('duplicate', [
+            'message' => "A {$fund} donation for {$name} for " . month_name($dup->month) . " {$dup->year} ("
+                . ucfirst($dup->organization_type) . ', Rs. ' . number_format((float) $dup->amount, 0)
+                . ') has already been added. You cannot add another donation for the same month. '
+                . 'If you want to add more, please edit and update the existing donation.',
+            'edit_url' => route('fund-transactions.edit', $dup),
+        ]);
     }
 }
