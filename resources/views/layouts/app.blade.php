@@ -86,15 +86,26 @@
                 <span class="icon"><i class="fas fa-tachometer-alt"></i></span> Dashboard
             </a>
 
+            @canany(['view fund_transactions', 'create fund_transactions', 'view reports', 'view yearly_reports', 'view students', 'view student_fees'])
             <div class="nav-section mt-2">Masjid</div>
+            @endcanany
+            @can('view fund_transactions')
             <a href="{{ route('fund-transactions.funds-list', ['org' => 'masjid']) }}"
                class="nav-item-link {{ request()->routeIs('fund-transactions.funds-list') && request('org') === 'masjid' ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-list-alt"></i></span> Masjid Funds
             </a>
+            @endcan
+            @can('create fund_transactions')
             <a href="{{ route('fund-transactions.create-unified', ['org' => 'masjid']) }}"
                class="nav-item-link {{ request()->routeIs('fund-transactions.create-unified') && request('org') === 'masjid' ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-plus-circle"></i></span> Add Transaction
             </a>
+            <a href="{{ route('fund-transactions.bulk-create', ['org' => 'masjid']) }}"
+               class="nav-item-link {{ request()->routeIs('fund-transactions.bulk-create') && request('org') === 'masjid' ? 'active' : '' }}">
+                <span class="icon"><i class="fas fa-table"></i></span> Bulk Welfare Entry
+            </a>
+            @endcan
+            @canany(['view reports', 'view yearly_reports'])
             <div>
                 <a class="nav-item-link collapse-toggle {{ request()->routeIs('reports.masjid.*') ? 'active' : '' }}"
                    data-bs-toggle="collapse" data-bs-target="#masjidReports">
@@ -103,31 +114,51 @@
                 </a>
                 <div class="collapse {{ request()->routeIs('reports.masjid.*') ? 'show' : '' }}" id="masjidReports">
                     <div class="sub-nav">
+                        @can('view reports')
                         <a href="{{ route('reports.masjid.monthly') }}" class="nav-item-link {{ request()->routeIs('reports.masjid.monthly') ? 'active' : '' }}">
                             <span class="icon"><i class="fas fa-calendar-alt"></i></span> Monthly Report
                         </a>
+                        @endcan
+                        @can('view yearly_reports')
                         <a href="{{ route('reports.masjid.yearly') }}" class="nav-item-link {{ request()->routeIs('reports.masjid.yearly') ? 'active' : '' }}">
                             <span class="icon"><i class="fas fa-calendar"></i></span> Yearly Report
                         </a>
+                        @endcan
                     </div>
                 </div>
             </div>
+            @endcanany
 
+            @canany(['view fund_transactions', 'create fund_transactions', 'view reports', 'view yearly_reports', 'view students', 'view student_fees'])
             <div class="nav-section mt-2">Madrassa</div>
+            @endcanany
+            @can('view fund_transactions')
             <a href="{{ route('fund-transactions.funds-list', ['org' => 'madrassa']) }}"
                class="nav-item-link {{ request()->routeIs('fund-transactions.funds-list') && request('org') === 'madrassa' ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-list-alt"></i></span> Madrassa Funds
             </a>
+            @endcan
+            @can('create fund_transactions')
             <a href="{{ route('fund-transactions.create-unified', ['org' => 'madrassa']) }}"
                class="nav-item-link {{ request()->routeIs('fund-transactions.create-unified') && request('org') === 'madrassa' ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-plus-circle"></i></span> Add Transaction
             </a>
+            <a href="{{ route('fund-transactions.bulk-create', ['org' => 'madrassa']) }}"
+               class="nav-item-link {{ request()->routeIs('fund-transactions.bulk-create') && request('org') === 'madrassa' ? 'active' : '' }}">
+                <span class="icon"><i class="fas fa-table"></i></span> Bulk Welfare Entry
+            </a>
+            @endcan
+            @can('view students')
             <a href="{{ route('students.index') }}" class="nav-item-link {{ request()->routeIs('students.*') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-user-graduate"></i></span> Students
             </a>
+            @endcan
+            @can('view student_fees')
             <a href="{{ route('student-fees.index') }}" class="nav-item-link {{ request()->routeIs('student-fees.*') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-file-invoice-dollar"></i></span> Monthly Fees
             </a>
+            @endcan
+            @canany(['view reports', 'view yearly_reports'])
             <div>
                 <a class="nav-item-link collapse-toggle {{ request()->routeIs('reports.madrassa.*') ? 'active' : '' }}"
                    data-bs-toggle="collapse" data-bs-target="#madrassaReports">
@@ -136,95 +167,148 @@
                 </a>
                 <div class="collapse {{ request()->routeIs('reports.madrassa.*') ? 'show' : '' }}" id="madrassaReports">
                     <div class="sub-nav">
+                        @can('view reports')
                         <a href="{{ route('reports.madrassa.monthly') }}" class="nav-item-link {{ request()->routeIs('reports.madrassa.monthly') ? 'active' : '' }}">
                             <span class="icon"><i class="fas fa-calendar-alt"></i></span> Monthly Report
                         </a>
+                        @endcan
+                        @can('view yearly_reports')
                         <a href="{{ route('reports.madrassa.yearly') }}" class="nav-item-link {{ request()->routeIs('reports.madrassa.yearly') ? 'active' : '' }}">
                             <span class="icon"><i class="fas fa-calendar"></i></span> Yearly Report
                         </a>
+                        @endcan
                     </div>
                 </div>
             </div>
+            @endcanany
 
+            @canany(['view persons', 'view groups', 'manage staff'])
             <div class="nav-section mt-2">People</div>
+            @endcanany
+            @can('view persons')
             <a href="{{ route('persons.index') }}" class="nav-item-link {{ request()->routeIs('persons.*') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-users"></i></span> All Funders
             </a>
+            @endcan
+            @can('create persons')
             <a href="{{ route('persons.create') }}" class="nav-item-link {{ request()->routeIs('persons.create') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-user-plus"></i></span> Add Funder
             </a>
+            @endcan
+            @can('view groups')
             <a href="{{ route('groups.index') }}" class="nav-item-link {{ request()->routeIs('groups.*') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-layer-group"></i></span> Groups
             </a>
+            @endcan
+            @can('manage staff')
             <a href="{{ route('staff.index') }}" class="nav-item-link {{ request()->routeIs('staff.*') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-id-badge"></i></span> Staff
             </a>
+            @endcan
 
+            @canany(['view box_locations', 'view fund_transactions'])
             <div class="nav-section mt-2">Collections</div>
+            @endcanany
+            @can('view box_locations')
             <a href="{{ route('box-locations.index') }}" class="nav-item-link {{ request()->routeIs('box-locations.*') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-map-marker-alt"></i></span> Box Locations
             </a>
+            @endcan
+            @can('view fund_transactions')
             <a href="{{ route('fund-transactions.index') }}" class="nav-item-link {{ request()->routeIs('fund-transactions.index') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-list-alt"></i></span> All Transactions
             </a>
+            @endcan
 
             {{-- EXPENSES --}}
+            @canany(['view expenses', 'create expenses'])
             <div class="nav-section mt-2">Masjid Expenses</div>
+            @endcanany
+            @can('view expenses')
             <a href="{{ route('expenses.index', ['org' => 'masjid']) }}"
                class="nav-item-link {{ request()->routeIs('expenses.index') && request('org') === 'masjid' ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-receipt"></i></span> View Expenses
             </a>
+            @endcan
+            @can('create expenses')
             <a href="{{ route('expenses.create', ['org' => 'masjid']) }}"
                class="nav-item-link {{ request()->routeIs('expenses.create') && request('org') === 'masjid' ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-plus-circle"></i></span> Add Expense
             </a>
+            @endcan
+            @can('view reports')
             <a href="{{ route('expenses.reports.monthly', ['org' => 'masjid']) }}"
                class="nav-item-link {{ request()->routeIs('expenses.reports.*') && request('org') === 'masjid' ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-chart-pie"></i></span> Expense Reports
             </a>
+            @endcan
 
+            @canany(['view expenses', 'create expenses'])
             <div class="nav-section mt-2">Madrassa Expenses</div>
+            @endcanany
+            @can('view expenses')
             <a href="{{ route('expenses.index', ['org' => 'madrassa']) }}"
                class="nav-item-link {{ request()->routeIs('expenses.index') && request('org') === 'madrassa' ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-receipt"></i></span> View Expenses
             </a>
+            @endcan
+            @can('create expenses')
             <a href="{{ route('expenses.create', ['org' => 'madrassa']) }}"
                class="nav-item-link {{ request()->routeIs('expenses.create') && request('org') === 'madrassa' ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-plus-circle"></i></span> Add Expense
             </a>
+            @endcan
+            @can('view reports')
             <a href="{{ route('expenses.reports.monthly', ['org' => 'madrassa']) }}"
                class="nav-item-link {{ request()->routeIs('expenses.reports.*') && request('org') === 'madrassa' ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-chart-pie"></i></span> Expense Reports
             </a>
+            @endcan
 
+            @canany(['view overall_report', 'view reports'])
             <div class="nav-section mt-2">Reports</div>
+            @endcanany
+            @can('view overall_report')
             <a href="{{ route('reports.overall') }}" class="nav-item-link {{ request()->routeIs('reports.overall') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-globe"></i></span> Overall Report
             </a>
+            @endcan
+            @can('view reports')
             <a href="{{ route('reports.user') }}" class="nav-item-link {{ request()->routeIs('reports.user') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-user-check"></i></span> User Report
             </a>
+            @endcan
 
             {{-- MEHFIL / EVENTS --}}
+            @can('view events')
             <div class="nav-section mt-2">Mehfil / Events</div>
             <a href="{{ route('mehfils.index') }}" class="nav-item-link {{ request()->routeIs('mehfils.index') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-star"></i></span> All Events
             </a>
+            @endcan
+            @can('manage events')
             <a href="{{ route('mehfils.create') }}" class="nav-item-link {{ request()->routeIs('mehfils.create') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-plus-circle"></i></span> Add Event
             </a>
+            @endcan
 
             {{-- SPECIAL PROJECTS --}}
+            @can('view projects')
             <div class="nav-section mt-2">Special Projects</div>
             <a href="{{ route('special-projects.index') }}" class="nav-item-link {{ request()->routeIs('special-projects.index') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-project-diagram"></i></span> All Projects
             </a>
+            @endcan
+            @can('manage projects')
             <a href="{{ route('special-projects.create') }}" class="nav-item-link {{ request()->routeIs('special-projects.create') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-plus-circle"></i></span> New Project
             </a>
+            @endcan
 
-            @can('view users')
+            @canany(['view users', 'view audit_logs'])
             <div class="nav-section mt-2">Administration</div>
+            @endcanany
+            @can('view users')
             <a href="{{ route('users.index') }}" class="nav-item-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
                 <span class="icon"><i class="fas fa-user-shield"></i></span> Users
             </a>
@@ -272,6 +356,15 @@
                 <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
                     <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+            @if(session('receipt_url'))
+                <div class="alert d-flex align-items-center gap-2 flex-wrap mb-3" role="alert" style="background:#dcfce7;color:#166534;">
+                    <i class="fab fa-whatsapp fa-lg"></i>
+                    <span class="me-auto">Send the donor one receipt for everything just recorded.</span>
+                    <a href="{{ session('receipt_url') }}" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background:#25D366">
+                        <i class="fab fa-whatsapp me-1"></i>Send Receipt
+                    </a>
                 </div>
             @endif
             @if(session('error'))

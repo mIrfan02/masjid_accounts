@@ -12,9 +12,16 @@
         </h4>
         <p class="text-muted small mb-0">All {{ ucfirst($orgType) }} funding records</p>
     </div>
-    <a href="{{ route('fund-transactions.create-unified', ['org' => $orgType]) }}" class="btn btn-success text-white">
-        <i class="fas fa-plus me-2"></i>Add Transaction
-    </a>
+    @can('create fund_transactions')
+    <div class="d-flex gap-2">
+        <a href="{{ route('fund-transactions.bulk-create', ['org' => $orgType]) }}" class="btn btn-outline-success">
+            <i class="fas fa-table me-2"></i>Bulk Welfare Entry
+        </a>
+        <a href="{{ route('fund-transactions.create-unified', ['org' => $orgType]) }}" class="btn btn-success text-white">
+            <i class="fas fa-plus me-2"></i>Add Transaction
+        </a>
+    </div>
+    @endcan
 </div>
 
 {{-- Summary Cards --}}
@@ -122,13 +129,16 @@
                     <td class="text-end amount fw-bold text-success">Rs. {{ number_format($t->amount, 0) }}</td>
                     <td>
                         <div class="d-flex gap-1">
+                            @can('edit fund_transactions')
                             <a href="{{ route('fund-transactions.edit', $t) }}" class="btn btn-sm btn-outline-primary" title="Edit">
                                 <i class="fas fa-edit"></i>
                             </a>
+                            @endcan
                             @if($t->person && !$t->is_voided)
                                 @include('partials.whatsapp', ['url' => $t->whatsapp_url, 'title' => 'Send receipt to donor on WhatsApp (Urdu)'])
                             @endif
                             @if(!$t->is_voided)
+                            @can('void fund_transactions')
                             <form method="POST" action="{{ route('fund-transactions.void', $t) }}"
                                 onsubmit="return confirm('Void this transaction? It will be marked as cancelled.')">
                                 @csrf
@@ -136,6 +146,7 @@
                                     <i class="fas fa-ban"></i>
                                 </button>
                             </form>
+                            @endcan
                             @endif
                         </div>
                     </td>
@@ -145,7 +156,9 @@
                     <td colspan="9" class="text-center text-muted py-5">
                         <i class="fas fa-inbox fa-2x mb-2 d-block opacity-25"></i>
                         No transactions found.
+                        @can('create fund_transactions')
                         <a href="{{ route('fund-transactions.create-unified', ['org' => $orgType]) }}">Add one now</a>
+                        @endcan
                     </td>
                 </tr>
                 @endforelse

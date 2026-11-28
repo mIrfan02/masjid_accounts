@@ -12,9 +12,11 @@
         <a href="{{ route('student-fees.bulk-create', ['month' => $month, 'year' => $year]) }}" class="btn btn-outline-primary">
             <i class="fas fa-layer-group me-1"></i>Bulk Entry
         </a>
+        @can('create student_fees')
         <a href="{{ route('student-fees.create', ['month' => $month, 'year' => $year]) }}" class="btn btn-success text-white">
             <i class="fas fa-plus me-2"></i>Record Fee
         </a>
+        @endcan
     </div>
 </div>
 
@@ -136,9 +138,11 @@
                     <td class="small text-muted">{{ optional($fee->payment_date)->format('d M Y') ?? '—' }}</td>
                     <td>
                         <div class="d-flex gap-1">
+                            @can('edit student_fees')
                             <a href="{{ route('student-fees.edit', $fee) }}" class="btn btn-sm btn-outline-primary" title="Edit">
                                 <i class="fas fa-edit"></i>
                             </a>
+                            @endcan
                             @include('partials.whatsapp', [
                                 'url'   => $fee->whatsapp_url,
                                 'title' => $fee->payment_status === 'paid' ? 'Send payment receipt on WhatsApp' : 'Send pending fee reminder on WhatsApp',
@@ -186,8 +190,10 @@
                     <td class="amount small text-danger fw-semibold">Rs. {{ number_format($s->net_monthly_fee, 0) }}</td>
                     <td>
                         <div class="d-flex gap-1">
+                            @can('create student_fees')
                             <a href="{{ route('student-fees.create', ['student_id' => $s->id, 'month' => $month, 'year' => $year]) }}"
                                class="btn btn-sm btn-outline-success" title="Record fee"><i class="fas fa-plus"></i></a>
+                            @endcan
                             @include('partials.whatsapp', [
                                 'url'   => $s->feeReminderWhatsappUrl($month, $year),
                                 'title' => 'Send pending fee reminder on WhatsApp',

@@ -16,9 +16,11 @@
         <a href="{{ route('expenses.reports.monthly', ['org' => $orgType]) }}" class="btn btn-outline-primary">
             <i class="fas fa-chart-bar me-1"></i>Monthly Report
         </a>
+        @can('create expenses')
         <a href="{{ route('expenses.create', ['org' => $orgType]) }}" class="btn btn-danger text-white">
             <i class="fas fa-plus me-2"></i>Add Expense
         </a>
+        @endcan
     </div>
 </div>
 
@@ -145,9 +147,12 @@
                                 <i class="fas fa-eye"></i>
                             </a>
                             @if(!$expense->is_voided)
+                            @can('edit expenses')
                             <a href="{{ route('expenses.edit', $expense) }}" class="btn btn-sm btn-outline-primary" title="Edit">
                                 <i class="fas fa-edit"></i>
                             </a>
+                            @endcan
+                            @can('void expenses')
                             <form method="POST" action="{{ route('expenses.void', $expense) }}"
                                 onsubmit="return confirm('Void this expense record?')">
                                 @csrf
@@ -155,6 +160,7 @@
                                     <i class="fas fa-ban"></i>
                                 </button>
                             </form>
+                            @endcan
                             @endif
                         </div>
                     </td>
@@ -164,7 +170,9 @@
                     <td colspan="9" class="text-center text-muted py-5">
                         <i class="fas fa-receipt fa-2x mb-2 d-block opacity-25"></i>
                         No expenses found.
+                        @can('create expenses')
                         <a href="{{ route('expenses.create', ['org' => $orgType]) }}">Add one now</a>
+                        @endcan
                     </td>
                 </tr>
                 @endforelse

@@ -181,7 +181,7 @@
                         <select name="person_id" id="funding_person" class="form-select">
                             <option value="">— Anonymous / Walk-in —</option>
                             @foreach($persons as $p)
-                                <option value="{{ $p->id }}">{{ $p->full_name }}{{ $p->phone_number ? ' — '.$p->phone_number : '' }}</option>
+                                <option value="{{ $p->id }}">{{ $p->display_label }}</option>
                             @endforeach
                         </select>
                     </div>

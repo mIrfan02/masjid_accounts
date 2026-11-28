@@ -66,7 +66,7 @@
                         <tr>
                             <td>
                                 <a href="{{ route('persons.show', $membership->person) }}" class="text-decoration-none small fw-semibold">
-                                    {{ $membership->person->full_name }}
+                                    {{ $membership->person->display_name }}
                                 </a>
                                 <div class="text-muted" style="font-size:0.75rem">{{ $membership->person->phone_number }}</div>
                             </td>
@@ -79,7 +79,7 @@
                             <td>
                                 @if($membership->is_active)
                                 <form method="POST" action="{{ route('groups.members.remove', [$group, $membership->person]) }}"
-                                    onsubmit="return confirm('Remove {{ $membership->person->full_name }} from this group?')">
+                                    onsubmit="return confirm('Remove {{ $membership->person->display_name }} from this group?')">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove"><i class="fas fa-times"></i></button>
                                 </form>
@@ -142,7 +142,7 @@
                             <option value="">— Select person —</option>
                             @foreach(\App\Models\Person::active()->orderBy('full_name')->get() as $p)
                                 <option value="{{ $p->id }}">
-                                    {{ $p->full_name }}{{ $p->phone_number ? ' — '.$p->phone_number : '' }}
+                                    {{ $p->display_label }}
                                 </option>
                             @endforeach
                         </select>

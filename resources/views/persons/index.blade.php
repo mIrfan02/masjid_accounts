@@ -65,9 +65,14 @@
                 <tr>
                     <td class="text-muted small">{{ $persons->firstItem() + $loop->index }}</td>
                     <td>
-                        <a href="{{ route('persons.show', $person) }}" class="fw-semibold text-decoration-none">{{ $person->full_name }}</a>
+                        @if($person->is_hidden)
+                            <span class="fw-semibold">{{ $person->display_name }}</span>
+                        @else
+                            <a href="{{ route('persons.show', $person) }}" class="fw-semibold text-decoration-none">{{ $person->display_name }}</a>
+                        @endif
+                        @if($person->is_secret)<span class="badge bg-dark ms-1" title="Secret donor"><i class="fas fa-user-secret"></i></span>@endif
                     </td>
-                    <td class="text-muted small">{{ $person->phone_number ?? '—' }}</td>
+                    <td class="text-muted small">{{ $person->display_phone ?? '—' }}</td>
                     <td>
                         @foreach($person->activeGroups as $group)
                             <span class="badge bg-light text-dark border small">{{ $group->name }}</span>
@@ -90,15 +95,21 @@
                     </td>
                     <td>
                         <div class="d-flex gap-1">
+                            @unless($person->is_hidden)
                             <a href="{{ route('persons.show', $person) }}" class="btn btn-sm btn-outline-info" title="View">
                                 <i class="fas fa-eye"></i>
                             </a>
+                            @can('edit persons')
                             <a href="{{ route('persons.edit', $person) }}" class="btn btn-sm btn-outline-primary" title="Edit">
                                 <i class="fas fa-edit"></i>
                             </a>
+                            @endcan
+                            @can('view reports')
                             <a href="{{ route('reports.person', $person) }}" class="btn btn-sm btn-outline-success" title="Report">
                                 <i class="fas fa-chart-bar"></i>
                             </a>
+                            @endcan
+                            @endunless
                             @include('partials.whatsapp', [
                                 'url'   => \App\Support\WhatsAppMessage::donorMonthStatus($person, (float) $person->month_paid, $month, $year),
                                 'title' => $person->month_paid > 0 ? 'Send payment received message (Urdu)' : 'Send pending amount reminder (Urdu)',

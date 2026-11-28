@@ -139,4 +139,61 @@ class FundTransactionService
                 : (clone $query)->with(['person', 'student', 'boxLocation', 'createdBy'])->latest('transaction_date')->get(),
         ];
     }
+
+    /**
+     * Income vs expenses per organization for the overall report.
+     * Date range / month / year / organization filters apply to everything;
+     * fund type / person / group filters only narrow the donations.
+     */
+    public function getOverallSummary(array $filters = []): array
+    {
+        $donationOnly = !empty($filters['fund_type']) || !empty($filters['person_id']) || !empty($filters['group_id']);
+        $orgs = !empty($filters['organization_type']) ? [$filters['organization_type']] : ['masjid', 'madrassa'];
+
+        $period = function ($q, string $dateCol) use ($filters) {
+            if (!empty($filters['start_date'])) $q->whereDate($dateCol, '>=', $filters['start_date']);
+            if (!empty($filters['end_date']))   $q->whereDate($dateCol, '<=', $filters['end_date']);
+            if (!empty($filters['month']))      $q->where('month', $filters['month']);
+            if (!empty($filters['year']))       $q->where('year', $filters['year']);
+            return $q;
+        };
+
+        $out = [];
+        foreach ($orgs as $org) {
+            $donations = $period(FundTransaction::active()->where('organization_type', $org), 'transaction_date');
+            if (!empty($filters['fund_type'])) $donations->where('fund_type', $filters['fund_type']);
+            if (!empty($filters['person_id'])) $donations->where('person_id', $filters['person_id'])->notSecret();
+            if (!empty($filters['group_id']))  $donations->where('group_id', $filters['group_id']);
+
+            $byFund = (clone $donations)->selectRaw('fund_type, SUM(amount) as total')->groupBy('fund_type')
+                ->pluck('total', 'fund_type')->map(fn ($v) => (float) $v)->all();
+
+            $fees = 0.0;
+            $expenses = [];
+            if (!$donationOnly) {
+                if ($org === 'madrassa') {
+                    $fees = (float) $period(\App\Models\StudentFeeRecord::query(), 'payment_date')->sum('amount_paid');
+                }
+                $expenses = $period(\App\Models\Expense::active()->where('organization_type', $org), 'expense_date')
+                    ->selectRaw('category, SUM(amount) as total')->groupBy('category')
+                    ->pluck('total', 'category')
+                    ->mapWithKeys(fn ($v, $cat) => [(\App\Models\Expense::CATEGORIES[$org][$cat] ?? ucfirst($cat)) => (float) $v])
+                    ->all();
+            }
+
+            $income  = array_sum($byFund) + $fees;
+            $spent   = array_sum($expenses);
+            $out[$org] = [
+                'by_fund'   => $byFund,
+                'donations' => array_sum($byFund),
+                'fees'      => $fees,
+                'income'    => $income,
+                'expenses'  => $expenses,
+                'spent'     => $spent,
+                'balance'   => $income - $spent,
+            ];
+        }
+
+        return ['orgs' => $out, 'donation_only' => $donationOnly];
+    }
 }

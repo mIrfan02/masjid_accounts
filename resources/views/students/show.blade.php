@@ -11,12 +11,21 @@
         <span class="badge {{ $student->is_active ? 'badge-active' : 'badge-inactive' }} mt-1">{{ $student->is_active ? 'Active' : 'Inactive' }}</span>
     </div>
     <div class="d-flex gap-2">
+        @can('view fee_history')
+        <a href="{{ route('students.fee-history', $student) }}" class="btn btn-outline-dark">
+            <i class="fas fa-history me-1"></i>Fee Record
+        </a>
+        @endcan
+        @can('create student_fees')
         <a href="{{ route('student-fees.create', ['student_id' => $student->id]) }}" class="btn btn-outline-success">
             <i class="fas fa-plus me-1"></i>Record Fee
         </a>
+        @endcan
+        @can('edit students')
         <a href="{{ route('students.edit', $student) }}" class="btn btn-primary">
             <i class="fas fa-edit me-1"></i>Edit
         </a>
+        @endcan
     </div>
 </div>
 
@@ -140,9 +149,11 @@
                     </td>
                     <td class="small text-muted">{{ optional($fee->payment_date)->format('d M Y') ?? '—' }}</td>
                     <td>
+                        @can('edit student_fees')
                         <a href="{{ route('student-fees.edit', $fee) }}" class="btn btn-sm btn-outline-primary">
                             <i class="fas fa-edit"></i>
                         </a>
+                        @endcan
                     </td>
                 </tr>
                 @empty

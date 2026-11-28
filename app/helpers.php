@@ -20,14 +20,33 @@ if (!function_exists('org_name')) {
     function org_name(?string $type = null): string
     {
         // Fallbacks keep pages working even if the config is cached/outdated on the server
-        $masjid   = config('app.masjid_name')   ?: 'Jamia Masjid Anwar e Madina';
-        $madrassa = config('app.madrassa_name') ?: 'Jamia Zahidia Israr ul Uloom';
+        $masjid   = config('app.masjid_name')   ?: 'Jamia Masjid Anwar-e-Madina';
+        $madrassa = config('app.madrassa_name') ?: 'Jamia Zahidia Asrar-ul-Uloom';
 
         return match ($type) {
             'masjid'   => $masjid,
             'madrassa' => $madrassa,
             default    => $masjid . ' & ' . $madrassa,
         };
+    }
+}
+
+if (!function_exists('current_year_only')) {
+    /**
+     * True when the logged-in user may only see / enter records of the current year (data-entry operators).
+     */
+    function current_year_only(): bool
+    {
+        $user = auth()->user();
+        return $user !== null && !$user->can('view previous_years');
+    }
+}
+
+if (!function_exists('can_see_secret_donors')) {
+    // Real names of secret donors need Super Admin approval ("view secret_donors")
+    function can_see_secret_donors(): bool
+    {
+        return (bool) auth()->user()?->can('view secret_donors');
     }
 }
 

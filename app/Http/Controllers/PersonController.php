@@ -44,7 +44,7 @@ class PersonController extends Controller
     public function store(PersonRequest $request)
     {
         DB::transaction(function () use ($request) {
-            $person = Person::create($request->only(['full_name', 'phone_number', 'address', 'notes', 'is_active']));
+            $person = Person::create($this->personData($request));
 
             if ($request->has('group_ids') && is_array($request->group_ids)) {
                 foreach ($request->group_ids as $groupId) {
@@ -65,6 +65,7 @@ class PersonController extends Controller
 
     public function show(Person $person)
     {
+        abort_if($person->is_hidden, 403);
         $person->load('activeGroups');
         $transactions = $person->fundTransactions()->active()->with(['boxLocation', 'createdBy'])
             ->orderByDesc('transaction_date')->paginate(25)->withQueryString();
@@ -77,6 +78,7 @@ class PersonController extends Controller
 
     public function edit(Person $person)
     {
+        abort_if($person->is_hidden, 403);
         $groups = Group::active()->orderBy('name')->get();
         $activeMemberships = $person->groupMemberships()->where('is_active', true)->pluck('group_id')->toArray();
         return view('persons.edit', compact('person', 'groups', 'activeMemberships'));
@@ -84,9 +86,15 @@ class PersonController extends Controller
 
     public function update(PersonRequest $request, Person $person)
     {
+        abort_if($person->is_hidden, 403);
         $oldValues = $person->toArray();
         DB::transaction(function () use ($request, $person, $oldValues) {
-            $person->update($request->only(['full_name', 'phone_number', 'address', 'notes', 'is_active']));
+            $person->update($this->personData($request));
+
+            // Secret is set once on the person: mark all of this person's donations as secret too
+            if ($person->is_secret) {
+                $person->allFundTransactions()->update(['is_secret' => true, 'secret_nickname' => $person->secret_nickname]);
+            }
 
             // Deactivate all current memberships
             $person->groupMemberships()->where('is_active', true)->update(['is_active' => false, 'left_date' => now()->toDateString()]);
@@ -126,11 +134,11 @@ class PersonController extends Controller
         $search = $request->get('q', '');
         $persons = Person::active()
             ->search($search)
-            ->select('id', 'full_name', 'phone_number')
+            ->select('id', 'full_name', 'phone_number', 'is_secret', 'secret_nickname')
             ->orderBy('full_name')
             ->limit(20)
             ->get()
-            ->map(fn($p) => ['id' => $p->id, 'text' => $p->full_name . ($p->phone_number ? ' — ' . $p->phone_number : '')]);
+            ->map(fn($p) => ['id' => $p->id, 'text' => $p->display_label]);
 
         return response()->json(['results' => $persons]);
     }
@@ -139,5 +147,13 @@ class PersonController extends Controller
     {
         $person->update(['is_active' => !$person->is_active]);
         return back()->with('success', 'Status updated.');
+    }
+
+    private function personData(PersonRequest $request): array
+    {
+        $data = $request->only(['full_name', 'phone_number', 'address', 'notes', 'is_active']);
+        $data['is_secret'] = $request->boolean('is_secret');
+        $data['secret_nickname'] = $data['is_secret'] ? $request->secret_nickname : null;
+        return $data;
     }
 }

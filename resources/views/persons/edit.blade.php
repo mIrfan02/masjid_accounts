@@ -42,6 +42,7 @@
                         <label class="form-label fw-semibold small">Notes</label>
                         <textarea name="notes" class="form-control" rows="2">{{ old('notes', $person->notes) }}</textarea>
                     </div>
+                    @include('persons.partials.secret-donor', ['person' => $person])
                     <div class="mb-4">
                         <div class="form-check form-switch">
                             <input type="checkbox" class="form-check-input" name="is_active" id="is_active" value="1" {{ old('is_active', $person->is_active) ? 'checked' : '' }}>

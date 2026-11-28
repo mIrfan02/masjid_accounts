@@ -74,6 +74,33 @@
                         </div>
                     </div>
 
+                    {{-- Special access: only the Super Admin can approve these for a user --}}
+                    @role('super-admin')
+                    @php $direct = old('special_access', $user->getDirectPermissions()->pluck('name')->all()); @endphp
+                    <input type="hidden" name="special_access_present" value="1">
+                    <div class="mb-3 border rounded-3 p-3" style="background:#fffbeb">
+                        <label class="form-label fw-semibold small mb-1">
+                            <i class="fas fa-key text-warning me-1"></i>Special Access (Super Admin approval)
+                        </label>
+                        <div class="form-text mb-2">Tick to approve access for this user, in addition to their role.</div>
+                        <div class="row g-2">
+                            @foreach(\Database\Seeders\RolesAndPermissionsSeeder::SPECIAL_ACCESS as $perm => $label)
+                            @php $viaRole = $user->hasPermissionTo($perm) && !in_array($perm, $direct); @endphp
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" name="special_access[]"
+                                        value="{{ $perm }}" id="sa_{{ $loop->index }}"
+                                        {{ in_array($perm, $direct) || $viaRole ? 'checked' : '' }} {{ $viaRole ? 'disabled' : '' }}>
+                                    <label class="form-check-label small" for="sa_{{ $loop->index }}">
+                                        {{ $label }} @if($viaRole)<span class="text-muted">(included in role)</span>@endif
+                                    </label>
+                                </div>
+                            </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endrole
+
                     @if($user->id !== auth()->id())
                     <div class="mb-4">
                         <div class="form-check form-switch">

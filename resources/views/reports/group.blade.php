@@ -87,7 +87,7 @@
                     <td class="text-muted small">{{ $members->firstItem() + $i }}</td>
                     <td>
                         <a href="{{ route('persons.show', $mc['membership']->person) }}" class="fw-semibold text-decoration-none small">
-                            {{ $mc['membership']->person->full_name }}
+                            {{ $mc['membership']->person->display_name }}
                         </a>
                         <div class="text-muted" style="font-size:0.75rem">{{ $mc['membership']->person->phone_number }}</div>
                     </td>

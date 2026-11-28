@@ -154,11 +154,13 @@ class ReportController extends Controller
 
     public function personReport(Request $request, Person $person)
     {
+        abort_if($person->is_hidden, 403);
         return view('reports.person', $this->personReportData($request, $person, paginate: true));
     }
 
     public function personReportPdf(Request $request, Person $person)
     {
+        abort_if($person->is_hidden, 403);
         $data = $this->personReportData($request, $person);
         // The Masjid-only / Madrassa-only PDFs total just the filtered list
         if ($request->filled('org_filter')) {
@@ -168,7 +170,7 @@ class ReportController extends Controller
             $data['grandTotal']    = $data['total'] + $data['eventsTotal'] + $data['projectsTotal'];
         }
         $pdf =Pdf::loadView('reports.pdf.person', $data)->setPaper('a4', 'portrait');
-        return $pdf->download("person-report-{$person->full_name}.pdf");
+        return $pdf->download("person-report-{$person->id}.pdf");
     }
 
     public function groupReport(Request $request, Group $group)
@@ -275,16 +277,18 @@ class ReportController extends Controller
     {
         $filters = $request->only(['start_date', 'end_date', 'month', 'year', 'organization_type', 'fund_type', 'person_id', 'group_id']);
         $report = $this->transactionService->getOverallReport($filters);
+        $summary = $this->transactionService->getOverallSummary($filters);
         $persons = Person::active()->orderBy('full_name')->get();
         $groups = Group::active()->orderBy('name')->get();
-        return view('reports.overall', compact('report', 'filters', 'persons', 'groups'));
+        return view('reports.overall', compact('report', 'summary', 'filters', 'persons', 'groups'));
     }
 
     public function overallPdf(Request $request)
     {
         $filters = $request->only(['start_date', 'end_date', 'month', 'year', 'organization_type', 'fund_type', 'person_id', 'group_id']);
         $report = $this->transactionService->getOverallReport($filters, paginate: false);
-        $pdf = Pdf::loadView('reports.pdf.overall', compact('report', 'filters'))->setPaper('a4', 'landscape');
+        $summary = $this->transactionService->getOverallSummary($filters);
+        $pdf = Pdf::loadView('reports.pdf.overall', compact('report', 'summary', 'filters'))->setPaper('a4', 'landscape');
         return $pdf->download('overall-report.pdf');
     }
 }

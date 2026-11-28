@@ -60,6 +60,29 @@
         </div>
     </div>
 
+    {{-- Income vs expenses per organization --}}
+    @php $fundNames = ['friday' => 'Friday Fund', 'welfare' => 'Welfare Fund', 'box' => 'Box Fund', 'other' => 'Other Fund', 'ramadan_zakat' => 'Ramadan / Zakat', 'monthly_fee' => 'Monthly Fee']; @endphp
+    <table style="margin-bottom:18px">
+        <thead><tr><th>Organization</th><th>Income</th><th style="text-align:right">Total Income</th>@unless($summary['donation_only'])<th>Expenses</th><th style="text-align:right">Total Expenses</th><th style="text-align:right">Net Balance</th>@endunless</tr></thead>
+        <tbody>
+        @foreach($summary['orgs'] as $org => $s)
+            <tr>
+                <td><strong>{{ org_name($org) }}</strong></td>
+                <td style="font-size:9px">
+                    @foreach($s['by_fund'] as $type => $amt){{ $fundNames[$type] ?? ucfirst($type) }}: Rs. {{ number_format($amt, 0) }}<br>@endforeach
+                    @if($org === 'madrassa' && !$summary['donation_only'])Student Fees: Rs. {{ number_format($s['fees'], 0) }}@endif
+                </td>
+                <td style="text-align:right"><strong>Rs. {{ number_format($s['income'], 0) }}</strong></td>
+                @unless($summary['donation_only'])
+                <td style="font-size:9px">@forelse($s['expenses'] as $cat => $amt){{ $cat }}: Rs. {{ number_format($amt, 0) }}<br>@empty — @endforelse</td>
+                <td style="text-align:right"><strong>Rs. {{ number_format($s['spent'], 0) }}</strong></td>
+                <td style="text-align:right;color:{{ $s['balance'] >= 0 ? '#15803d' : '#b91c1c' }}"><strong>{{ $s['balance'] < 0 ? '-' : '' }}Rs. {{ number_format(abs($s['balance']), 0) }}</strong></td>
+                @endunless
+            </tr>
+        @endforeach
+        </tbody>
+    </table>
+
     <table>
         <thead>
             <tr>

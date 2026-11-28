@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Contribution Report — {{ $person->full_name }}</title>
+    <title>Contribution Report — {{ $person->display_name }}</title>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
         body { font-family: DejaVu Sans, Arial, sans-serif; font-size:11px; color:#1a1a1a; }
@@ -32,11 +32,11 @@
     <div class="header">
         <div style="font-size:13px;font-weight:bold;letter-spacing:0.03em;margin-bottom:4px;">{{ org_name() }}</div>
         <h1>Contribution Report</h1>
-        <p>{{ $person->full_name }} &nbsp;|&nbsp; Period: {{ $periodLabel }} &nbsp;|&nbsp; Generated: {{ now()->format('d M Y, H:i') }}</p>
+        <p>{{ $person->display_name }} &nbsp;|&nbsp; Period: {{ $periodLabel }} &nbsp;|&nbsp; Generated: {{ now()->format('d M Y, H:i') }}</p>
     </div>
 
     <div class="person-info">
-        <div class="info-item"><div class="label">Full Name</div><div class="value">{{ $person->full_name }}</div></div>
+        <div class="info-item"><div class="label">Full Name</div><div class="value">{{ $person->display_name }}</div></div>
         <div class="info-item"><div class="label">Phone</div><div class="value">{{ $person->phone_number ?? '—' }}</div></div>
         <div class="info-item"><div class="label">Groups</div><div class="value">{{ $person->activeGroups->pluck('name')->join(', ') ?: '—' }}</div></div>
         <div class="info-item"><div class="label">Status</div><div class="value">{{ $person->is_active ? 'Active' : 'Inactive' }}</div></div>

@@ -13,20 +13,24 @@
         @endif
     </div>
     <div class="d-flex gap-2">
-        @if($transaction->person && !$transaction->is_voided && $transaction->whatsapp_url)
+        @if(!$transaction->is_voided && $transaction->whatsapp_url)
         <a href="{{ $transaction->whatsapp_url }}" target="_blank" rel="noopener" class="btn text-white" style="background:#25D366">
             <i class="fab fa-whatsapp me-1"></i>Send Receipt
         </a>
         @endif
         @if(!$transaction->is_voided)
+        @can('edit fund_transactions')
         <a href="{{ route('fund-transactions.edit', $transaction) }}" class="btn btn-primary">
             <i class="fas fa-edit me-1"></i>Edit
         </a>
+        @endcan
+        @can('void fund_transactions')
         <form method="POST" action="{{ route('fund-transactions.void', $transaction) }}"
             onsubmit="return confirm('Are you sure you want to void this transaction? This cannot be undone.')">
             @csrf
             <button type="submit" class="btn btn-outline-danger"><i class="fas fa-ban me-1"></i>Void</button>
         </form>
+        @endcan
         @endif
     </div>
 </div>
@@ -113,9 +117,20 @@
                             <i class="fas fa-user text-primary fa-lg"></i>
                         </div>
                         <div>
-                            <p class="fw-bold mb-0">{{ $transaction->person->full_name }}</p>
+                            <p class="fw-bold mb-0">{{ $transaction->person->display_name }}</p>
                             <p class="text-muted small mb-0">{{ $transaction->person->phone_number ?? 'No phone' }}</p>
                             <a href="{{ route('persons.show', $transaction->person) }}" class="small">View Profile →</a>
+                        </div>
+                    </div>
+                @elseif($transaction->manual_donor_name || $transaction->manual_donor_phone)
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center" style="width:48px;height:48px">
+                            <i class="fas fa-user text-success fa-lg"></i>
+                        </div>
+                        <div>
+                            <p class="fw-bold mb-0">{{ $transaction->manual_donor_name ?: 'Unnamed donor' }}</p>
+                            <p class="text-muted small mb-0">{{ $transaction->manual_donor_phone ?? 'No phone' }}</p>
+                            <span class="badge bg-light text-dark border">Not registered</span>
                         </div>
                     </div>
                 @elseif($transaction->boxLocation)

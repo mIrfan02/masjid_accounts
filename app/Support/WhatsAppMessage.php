@@ -50,7 +50,6 @@ class WhatsAppMessage
     // $org: 'masjid', 'madrassa', or null to sign with both names
     private static function link(?string $phone, array $lines, ?string $org = null): ?string
     {
-        $lines[] = '';
         $lines[] = '— ' . org_name($org);
         return whatsapp_url($phone, implode("\n", $lines));
     }
@@ -101,39 +100,89 @@ class WhatsAppMessage
 
     // ── Donors ───────────────────────────────────────────────────────────────
 
+    // Opening lines used in every donor message
+    private static function donorGreeting(string $name): array
+    {
+        return [
+            'السلام علیکم ورحمۃ اللہ وبرکاتہ!',
+            "محترم {$name} صاحب!",
+        ];
+    }
+
+    private const DONOR_DUA = 'اللہ تعالیٰ آپ کی عمر و رزق میں برکت عطا فرمائے۔ جزاکم اللہ خیراً';
+
+    // Real name + phone of whoever gave a fund transaction (registered person or a typed-in donor)
+    private static function donorContact(FundTransaction $t): ?array
+    {
+        if ($t->person) return [$t->person->full_name, $t->person->phone_number];
+        if ($t->manual_donor_name || $t->manual_donor_phone) return [$t->manual_donor_name ?: 'معاون', $t->manual_donor_phone];
+        return null;
+    }
+
+    private static function donationLine(FundTransaction $t): string
+    {
+        $fund = self::FUND_TYPES[$t->fund_type] ?? 'عطیہ';
+        return '• *' . org_name($t->organization_type) . "* — {$fund}: *" . self::rs($t->amount) . '*';
+    }
+
     // Receipt for a single donation (fund transaction)
     public static function donationReceipt(FundTransaction $t): ?string
     {
-        $person = $t->person;
-        if (!$person) return null;
+        $contact = self::donorContact($t);
+        if (!$contact) return null;
+        [$name, $phone] = $contact;
 
-        $fund = self::FUND_TYPES[$t->fund_type] ?? 'عطیہ';
-        $lines = [
-            "السلام علیکم {$person->full_name}،",
-            '',
-            'آپ کی *' . org_name($t->organization_type) . "* کے {$fund} کی رقم *" . self::rs($t->amount) . '* موصول ہو گئی ہے اور سسٹم میں درج کر لی گئی ہے۔',
-            'تاریخ: ' . $t->transaction_date->format('d-m-Y'),
-        ];
+        $fund  = self::FUND_TYPES[$t->fund_type] ?? 'عطیہ';
+        $lines = self::donorGreeting($name);
+        $lines[] = 'آپ کی *' . org_name($t->organization_type) . "* کے {$fund} کی رقم *" . self::rs($t->amount) . '* موصول ہو گئی ہے اور سسٹم میں درج کر لی گئی ہے۔';
+        $lines[] = 'تاریخ: ' . $t->transaction_date->format('d-m-Y');
         if ($t->month && $t->year)  $lines[] = 'مہینہ: ' . self::period($t->month, $t->year);
         if ($t->payment_method)     $lines[] = 'طریقہ ادائیگی: ' . (self::PAYMENT_METHODS[$t->payment_method] ?? $t->payment_method);
         $lines[] = '';
-        $lines[] = 'اللہ تعالیٰ آپ کو جزائے خیر عطا فرمائے۔';
-        return self::link($person->phone_number, $lines, $t->organization_type);
+        $lines[] = self::DONOR_DUA;
+        return self::link($phone, $lines, $t->organization_type);
+    }
+
+    /**
+     * One receipt for a donor who gave to both Masjid and Madrassa at the same time.
+     * @param FundTransaction[] $transactions
+     */
+    public static function combinedReceipt(array $transactions): ?string
+    {
+        $transactions = array_values(array_filter($transactions));
+        if (count($transactions) === 0) return null;
+        if (count($transactions) === 1) return self::donationReceipt($transactions[0]);
+
+        $first   = $transactions[0];
+        $contact = self::donorContact($first);
+        if (!$contact) return null;
+        [$name, $phone] = $contact;
+
+        $total = array_sum(array_map(fn ($t) => (float) $t->amount, $transactions));
+        $lines = self::donorGreeting($name);
+        $lines[] = 'آپ کی درج ذیل رقوم موصول ہو گئی ہیں اور سسٹم میں درج کر لی گئی ہیں:';
+        foreach ($transactions as $t) {
+            $lines[] = self::donationLine($t);
+        }
+        $lines[] = '*کل رقم: ' . self::rs($total) . '*';
+        $lines[] = 'تاریخ: ' . $first->transaction_date->format('d-m-Y');
+        if ($first->month && $first->year) $lines[] = 'مہینہ: ' . self::period($first->month, $first->year);
+        if ($first->payment_method)        $lines[] = 'طریقہ ادائیگی: ' . (self::PAYMENT_METHODS[$first->payment_method] ?? $first->payment_method);
+        $lines[] = '';
+        $lines[] = self::DONOR_DUA;
+        return self::link($phone, $lines);
     }
 
     // Receipt for an event / project donation
     public static function otherDonationReceipt(?Person $person, $amount, string $forWhat, $date, ?string $method): ?string
     {
         if (!$person) return null;
-        $lines = [
-            "السلام علیکم {$person->full_name}،",
-            '',
-            "آپ کی *{$forWhat}* کے لیے رقم *" . self::rs($amount) . '* موصول ہو گئی ہے اور سسٹم میں درج کر لی گئی ہے۔',
-            'تاریخ: ' . $date->format('d-m-Y'),
-        ];
+        $lines = self::donorGreeting($person->full_name);
+        $lines[] = "آپ کی *{$forWhat}* کے لیے رقم *" . self::rs($amount) . '* موصول ہو گئی ہے اور سسٹم میں درج کر لی گئی ہے۔';
+        $lines[] = 'تاریخ: ' . $date->format('d-m-Y');
         if ($method) $lines[] = 'طریقہ ادائیگی: ' . (self::PAYMENT_METHODS[$method] ?? $method);
         $lines[] = '';
-        $lines[] = 'اللہ تعالیٰ آپ کو جزائے خیر عطا فرمائے۔';
+        $lines[] = self::DONOR_DUA;
         return self::link($person->phone_number, $lines);
     }
 
@@ -141,21 +190,17 @@ class WhatsAppMessage
     public static function donorMonthStatus(Person $person, float $paidThisMonth, int $month, int $year): ?string
     {
         $period = self::period($month, $year);
+        $lines  = self::donorGreeting($person->full_name);
+
         if ($paidThisMonth > 0) {
-            return self::link($person->phone_number, [
-                "السلام علیکم {$person->full_name}،",
-                '',
-                "آپ کی *{$period}* کی رقم *" . self::rs($paidThisMonth) . '* موصول ہو گئی ہے اور سسٹم میں درج کر لی گئی ہے۔',
-                '',
-                'اللہ تعالیٰ آپ کو جزائے خیر عطا فرمائے۔',
-            ]);
+            $lines[] = "آپ کا *{$period}* کا ماہانہ فنڈ *" . self::rs($paidThisMonth) . '* موصول ہو گیا ہے اور سسٹم میں درج کر لیا گیا ہے۔';
+            $lines[] = 'خدمتِ دین و قرآن کے اس عظیم مشن میں جامعہ کا ساتھ دینے پر آپ کا تہہ دل سے شکریہ۔';
+        } else {
+            $lines[] = "ایک محبت بھری یاد دہانی: آپ کا {$period} کا ماہانہ فنڈ تاحال موصول نہیں ہوا۔";
+            $lines[] = 'براہ کرم اپنی سہولت کے مطابق جلد ادائیگی فرما کر خدمتِ دین و قرآن کے اس عظیم مشن میں جامعہ کے دست و بازو بنیے';
         }
-        return self::link($person->phone_number, [
-            "السلام علیکم {$person->full_name}،",
-            '',
-            "یاد دہانی: آپ کی *{$period}* کی ماہانہ رقم ابھی تک موصول نہیں ہوئی، یعنی بقایا ہے۔",
-            '',
-            'براہ کرم سہولت کے مطابق جلد ادائیگی فرمائیں۔ جزاک اللہ خیراً',
-        ]);
+        $lines[] = '';
+        $lines[] = self::DONOR_DUA;
+        return self::link($person->phone_number, $lines);
     }
 }

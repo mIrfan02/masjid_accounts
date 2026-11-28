@@ -24,11 +24,26 @@
         <option value="">— Search by name —</option>
         @foreach($persons as $p)
             <option value="{{ $p->id }}" {{ old('person_id', $transaction->person_id ?? '') == $p->id ? 'selected' : '' }}>
-                {{ $p->full_name }} {{ $p->phone_number ? "({$p->phone_number})" : '' }}
+                {{ $p->display_label }}
             </option>
         @endforeach
     </select>
     @error('person_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+</div>
+{{-- Unregistered donor (used only when no person is selected above) --}}
+<div class="row g-2 mb-3">
+    <div class="col-md-7">
+        <label class="form-label fw-semibold small">Donor Name <span class="text-muted fw-normal">(if not registered)</span></label>
+        <input type="text" name="manual_donor_name" maxlength="150" class="form-control @error('manual_donor_name') is-invalid @enderror"
+            value="{{ old('manual_donor_name', $transaction->manual_donor_name ?? '') }}" placeholder="Name of the donor">
+        @error('manual_donor_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+    </div>
+    <div class="col-md-5">
+        <label class="form-label fw-semibold small">Phone <span class="text-muted fw-normal">(optional)</span></label>
+        <input type="text" name="manual_donor_phone" maxlength="30" class="form-control @error('manual_donor_phone') is-invalid @enderror"
+            value="{{ old('manual_donor_phone', $transaction->manual_donor_phone ?? '') }}" placeholder="03xx xxxxxxx">
+        @error('manual_donor_phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+    </div>
 </div>
 @include('fund-transactions.partials.secret-funder')
 @endif

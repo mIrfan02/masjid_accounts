@@ -88,12 +88,42 @@
                             @foreach($persons as $p)
                                 <option value="{{ $p->id }}"
                                     data-welfare="{{ $p->activeGroups->where('name','Welfare Group')->count() > 0 ? '1' : '0' }}"
+                                    data-secret="{{ $p->is_secret ? '1' : '0' }}"
+                                    data-nickname="{{ $p->is_secret ? $p->secret_nickname : '' }}"
                                     {{ old('person_id') == $p->id ? 'selected' : '' }}>
-                                    {{ $p->full_name }}{{ $p->phone_number ? ' — '.$p->phone_number : '' }}
+                                    {{ $p->display_label }}{{ $p->is_secret ? ' 🔒' : '' }}
                                 </option>
                             @endforeach
                         </select>
-                        <div id="person_help" class="form-text text-muted">Leave blank if the donor's name is not known.</div>
+                        <div id="person_help" class="form-text text-muted">
+                            Leave blank if the donor's name is not known.
+                            <a href="#" id="toggle_manual_donor" class="ms-1">Donor not registered? Type the name</a>
+                        </div>
+
+                        {{-- Unregistered donor: name + optional phone (for the WhatsApp receipt) --}}
+                        @php $manual = old('manual_donor_name') || old('manual_donor_phone'); @endphp
+                        <div id="manual_donor_wrap" class="border rounded-3 p-3 mt-2 {{ $manual ? '' : 'd-none' }}" style="background:#f0fdf4">
+                            <div class="row g-2">
+                                <div class="col-md-7">
+                                    <label class="form-label fw-semibold small">Donor Name</label>
+                                    <input type="text" name="manual_donor_name" id="manual_donor_name" maxlength="150"
+                                        class="form-control @error('manual_donor_name') is-invalid @enderror"
+                                        value="{{ old('manual_donor_name') }}" placeholder="Name of the donor">
+                                    @error('manual_donor_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label fw-semibold small">Phone <span class="text-muted fw-normal">(optional, for receipt)</span></label>
+                                    <input type="text" name="manual_donor_phone" maxlength="30"
+                                        class="form-control @error('manual_donor_phone') is-invalid @enderror"
+                                        value="{{ old('manual_donor_phone') }}" placeholder="03xx xxxxxxx">
+                                    @error('manual_donor_phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                            </div>
+                            <div class="form-text">Use this for a one-time donor who is not in the funders list.</div>
+                        </div>
+                        <div id="secret_person_note" class="alert alert-dark py-1 px-2 small mt-2 d-none">
+                            <i class="fas fa-user-secret me-1"></i>This is a secret donor — the donation is recorded under the nickname automatically.
+                        </div>
                         <div id="other_fund_note" class="alert alert-warning py-1 px-2 small mt-1 d-none">
                             <i class="fas fa-info-circle me-1"></i>
                             Welfare Group members are hidden. For group members use <strong>Welfare Fund</strong>.
@@ -282,7 +312,7 @@ $(document).ready(function() {
 
     const fundTypeSelect = document.getElementById('fund_type');
 
-    function updateFields() {
+    function updateFields(initial) {
         const fund = fundTypeSelect.value;
         const showPerson = fund !== 'friday' && fund !== 'box' && fund !== '';
         toggle('field_person',        showPerson);
@@ -303,9 +333,39 @@ $(document).ready(function() {
             filterPersonsForOther(false);
         }
 
-        // Reset person selection when fund type changes
-        $('#person_id').val(null).trigger('change');
+        // Reset person selection when fund type changes (but keep it on first load, e.g. after a validation error)
+        if (initial !== true) $('#person_id').val(null).trigger('change');
     }
+
+    // Secret donor: set once on the person, applied automatically here
+    function applyPersonSecret() {
+        const opt = $('#person_id').find(':selected');
+        const secret = opt.length && opt.data('secret') == 1;
+        toggle('secret_person_note', secret);
+        if (secret) {
+            $('#is_secret').prop('checked', true).trigger('change').data('auto', true);
+            $('#secret_nickname').val(opt.data('nickname') || '').prop('readonly', true);
+        } else {
+            if ($('#is_secret').data('auto')) {
+                // Undo what was filled in automatically for the previously chosen secret person
+                $('#is_secret').prop('checked', false).trigger('change').data('auto', false);
+                $('#secret_nickname').val('');
+            }
+            $('#secret_nickname').prop('readonly', false);
+        }
+        if (opt.val()) {
+            // A registered person was chosen: manual name is not needed
+            $('#manual_donor_wrap').addClass('d-none').find('input').val('');
+        }
+    }
+    $('#person_id').on('change', applyPersonSecret);
+
+    $('#toggle_manual_donor').on('click', function (e) {
+        e.preventDefault();
+        $('#person_id').val(null).trigger('change');
+        $('#manual_donor_wrap').removeClass('d-none');
+        $('#manual_donor_name').trigger('focus');
+    });
 
     function filterPersonsForOther(hideWelfare) {
         // Show/hide options based on welfare group membership
@@ -328,7 +388,8 @@ $(document).ready(function() {
     }
 
     fundTypeSelect.addEventListener('change', updateFields);
-    updateFields();
+    updateFields(true);
+    applyPersonSecret();
 
     document.getElementById('transactionForm').addEventListener('submit', function() {
         const d = this.querySelector('[name="transaction_date"]');

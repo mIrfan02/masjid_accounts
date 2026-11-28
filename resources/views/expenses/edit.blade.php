@@ -70,7 +70,7 @@
                                 @endforeach
                             </select>
                             @if(!$expense->staff_id && $expense->person)
-                                <div class="form-text">Previously linked to: {{ $expense->person->full_name }}</div>
+                                <div class="form-text">Previously linked to: {{ $expense->person->display_name }}</div>
                             @endif
                         </div>
                         <div class="col-md-6">

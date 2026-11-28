@@ -64,7 +64,7 @@
             @forelse($memberContributions as $i => $mc)
             <tr>
                 <td>{{ $i + 1 }}</td>
-                <td><strong>{{ $mc['membership']->person->full_name }}</strong></td>
+                <td><strong>{{ $mc['membership']->person->display_name }}</strong></td>
                 <td>{{ $mc['membership']->person->phone_number ?? '—' }}</td>
                 <td>{{ optional($mc['membership']->joined_date)->format('d M Y') }}</td>
                 <td class="amount" style="text-align:right">Rs. {{ number_format($mc['masjid'], 0) }}</td>

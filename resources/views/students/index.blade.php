@@ -63,12 +63,21 @@
                             <a href="{{ route('students.show', $student) }}" class="btn btn-sm btn-outline-info" title="View">
                                 <i class="fas fa-eye"></i>
                             </a>
+                            @can('edit students')
                             <a href="{{ route('students.edit', $student) }}" class="btn btn-sm btn-outline-primary" title="Edit">
                                 <i class="fas fa-edit"></i>
                             </a>
+                            @endcan
+                            @can('create student_fees')
                             <a href="{{ route('student-fees.create', ['student_id' => $student->id]) }}" class="btn btn-sm btn-outline-success" title="Record Fee">
                                 <i class="fas fa-file-invoice-dollar"></i>
                             </a>
+                            @endcan
+                            @can('view fee_history')
+                            <a href="{{ route('students.fee-history', $student) }}" class="btn btn-sm btn-outline-dark" title="Full fee record">
+                                <i class="fas fa-history"></i>
+                            </a>
+                            @endcan
                             <form method="POST" action="{{ route('students.toggle-status', $student) }}" class="d-inline">
                                 @csrf
                                 <button type="submit" class="btn btn-sm btn-outline-warning" title="{{ $student->is_active ? 'Deactivate' : 'Activate' }}">

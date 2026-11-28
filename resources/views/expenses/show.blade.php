@@ -15,9 +15,12 @@
     </div>
     <div class="d-flex gap-2">
         @if(!$expense->is_voided)
+        @can('edit expenses')
         <a href="{{ route('expenses.edit', $expense) }}" class="btn btn-primary">
             <i class="fas fa-edit me-1"></i>Edit
         </a>
+        @endcan
+        @can('void expenses')
         <form method="POST" action="{{ route('expenses.void', $expense) }}"
             onsubmit="return confirm('Void this expense?')">
             @csrf
@@ -25,6 +28,7 @@
                 <i class="fas fa-ban me-1"></i>Void
             </button>
         </form>
+        @endcan
         @endif
     </div>
 </div>
@@ -91,7 +95,7 @@
                     <tr>
                         <td class="text-muted small">Staff / Person</td>
                         <td>
-                            <a href="{{ route('persons.show', $expense->person) }}">{{ $expense->person->full_name }}</a>
+                            <a href="{{ route('persons.show', $expense->person) }}">{{ $expense->person->display_name }}</a>
                         </td>
                     </tr>
                     @endif

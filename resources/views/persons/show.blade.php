@@ -1,13 +1,13 @@
 @extends('layouts.app')
-@section('title', $person->full_name)
+@section('title', $person->display_name)
 @section('content')
 <div class="d-flex justify-content-between align-items-start mb-4">
     <div>
         <nav aria-label="breadcrumb"><ol class="breadcrumb mb-1">
             <li class="breadcrumb-item"><a href="{{ route('persons.index') }}">Funders</a></li>
-            <li class="breadcrumb-item active">{{ $person->full_name }}</li>
+            <li class="breadcrumb-item active">{{ $person->display_name }}</li>
         </ol></nav>
-        <h4 class="fw-bold mb-0">{{ $person->full_name }}</h4>
+        <h4 class="fw-bold mb-0">{{ $person->display_name }}</h4>
         <span class="badge {{ $person->is_active ? 'badge-active' : 'badge-inactive' }} mt-1">{{ $person->is_active ? 'Active' : 'Inactive' }}</span>
     </div>
     <div class="d-flex gap-2">
@@ -20,7 +20,7 @@
     <div class="col-md-3">
         <div class="card p-3">
             <p class="text-muted small mb-1">Phone</p>
-            <p class="fw-semibold mb-0">{{ $person->phone_number ?? '—' }}</p>
+            <p class="fw-semibold mb-0">{{ $person->display_phone ?? '—' }}</p>
         </div>
     </div>
     <div class="col-md-3">

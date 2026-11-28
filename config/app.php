@@ -16,8 +16,8 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     // Official organization names — used in reports, PDFs and WhatsApp messages
-    'masjid_name'   => env('MASJID_NAME', 'Jamia Masjid Anwar e Madina'),
-    'madrassa_name' => env('MADRASSA_NAME', 'Jamia Zahidia Israr ul Uloom'),
+    'masjid_name'   => env('MASJID_NAME', 'Jamia Masjid Anwar-e-Madina'),
+    'madrassa_name' => env('MADRASSA_NAME', 'Jamia Zahidia Asrar-ul-Uloom'),
 
     /*
     |--------------------------------------------------------------------------

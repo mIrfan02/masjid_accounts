@@ -1,14 +1,14 @@
 @extends('layouts.app')
-@section('title', 'Person Report — ' . $person->full_name)
+@section('title', 'Person Report — ' . $person->display_name)
 @section('content')
 <div class="d-flex justify-content-between align-items-start mb-4">
     <div>
         <nav aria-label="breadcrumb"><ol class="breadcrumb mb-1">
             <li class="breadcrumb-item"><a href="{{ route('persons.index') }}">Funders</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('persons.show', $person) }}">{{ $person->full_name }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('persons.show', $person) }}">{{ $person->display_name }}</a></li>
             <li class="breadcrumb-item active">Report</li>
         </ol></nav>
-        <h4 class="fw-bold mb-0">Contribution Report — {{ $person->full_name }}</h4>
+        <h4 class="fw-bold mb-0">Contribution Report — {{ $person->display_name }}</h4>
         <p class="text-muted small mb-0">{{ $person->phone_number }} · <i class="fas fa-calendar-alt me-1"></i>{{ $periodLabel }}</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">

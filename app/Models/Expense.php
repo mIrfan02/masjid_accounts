@@ -1,13 +1,14 @@
 <?php
 namespace App\Models;
 
+use App\Models\Concerns\CurrentYearOnlyForRestrictedUsers;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Expense extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, CurrentYearOnlyForRestrictedUsers;
 
     protected $table = 'expenses';
 
@@ -49,9 +50,16 @@ class Expense extends Model
             'masjid_staff'  => 'Masjid Staff',
             'school_staff'  => 'School Staff',
             'imam'          => 'Imam',
+            'khateeb'       => 'Khateeb',
             'muezzin'       => 'Muezzin',
             'cleaner'       => 'Cleaner',
             'other'         => 'Other',
+        ],
+        'utility' => [
+            'electricity' => 'Electricity',
+            'sui_gas'     => 'Sui Gas',
+            'water'       => 'Water',
+            'other'       => 'Other',
         ],
         'grocery' => [
             'tandoor'    => 'Tandoor / Bread',

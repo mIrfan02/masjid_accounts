@@ -105,4 +105,62 @@ class StudentFeeController extends Controller
 
         return redirect()->route('student-fees.index', compact('month', 'year'))->with('success', 'Fees recorded for all students.');
     }
+
+    // ── Full fee record of one student (yearly or complete) ─────────────────────
+
+    public function history(Request $request, Student $student)
+    {
+        return view('student-fees.history', $this->historyData($request, $student));
+    }
+
+    public function historyPdf(Request $request, Student $student)
+    {
+        $data = $this->historyData($request, $student);
+        $file = 'fee-record-' . \Illuminate\Support\Str::slug($student->student_name) . ($data['year'] ? "-{$data['year']}" : '') . '.pdf';
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('student-fees.history-pdf', $data)->setPaper('a4')->download($file);
+    }
+
+    /**
+     * Every month from admission (or the first fee record) until now, with its fee record or "not recorded".
+     * ?year=YYYY limits it to one year; empty = complete record.
+     */
+    private function historyData(Request $request, Student $student): array
+    {
+        $year    = $request->filled('year') ? (int) $request->year : null;
+        $records = $student->feeRecords()->get()->keyBy(fn ($r) => $r->year . '-' . $r->month);
+
+        $first = $student->admission_date
+            ?? ($records->isNotEmpty() ? \Carbon\Carbon::create($records->min('year'), 1, 1) : now()->startOfYear());
+        $firstRecord = $records->sortBy(fn ($r) => $r->year * 100 + $r->month)->first();
+        if ($firstRecord && \Carbon\Carbon::create($firstRecord->year, $firstRecord->month, 1)->lt($first)) {
+            $first = \Carbon\Carbon::create($firstRecord->year, $firstRecord->month, 1);
+        }
+        $start = $first->copy()->startOfMonth();
+        $end   = now()->startOfMonth();
+        if ($year) {
+            $start = $start->max(\Carbon\Carbon::create($year, 1, 1));
+            $end   = $end->min(\Carbon\Carbon::create($year, 12, 1));
+        }
+
+        $years = [];
+        for ($d = $start->copy(); $d->lte($end); $d->addMonth()) {
+            $rec = $records->get($d->year . '-' . $d->month);
+            $years[$d->year][] = ['month' => $d->month, 'year' => $d->year, 'record' => $rec];
+        }
+        krsort($years);
+
+        $rows = collect($years)->flatten(1);
+        $sum  = fn ($f) => $rows->sum(fn ($r) => $r['record'] ? $f($r['record']) : 0);
+        $totals = [
+            'due'         => $sum(fn ($r) => (float) $r->amount_due),
+            'discount'    => $sum(fn ($r) => (float) $r->discount),
+            'paid'        => $sum(fn ($r) => (float) $r->amount_paid),
+            'remaining'   => $sum(fn ($r) => $r->remaining_amount),
+            'not_recorded'=> $rows->whereNull('record')->count(),
+            'months'      => $rows->count(),
+        ];
+        $availableYears = range(now()->year, $first->year);
+
+        return compact('student', 'years', 'totals', 'year', 'availableYears');
+    }
 }

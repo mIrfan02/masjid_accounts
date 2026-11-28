@@ -71,7 +71,7 @@
                         <option value="">All Persons</option>
                         @foreach($persons as $p)
                             <option value="{{ $p->id }}" {{ ($filters['person_id'] ?? '') == $p->id ? 'selected' : '' }}>
-                                {{ $p->full_name }} {{ $p->phone_number ? "({$p->phone_number})" : '' }}
+                                {{ $p->display_label }}
                             </option>
                         @endforeach
                     </select>
@@ -133,6 +133,9 @@
         </div>
     </div>
 </div>
+
+<!-- Income vs expenses per organization -->
+@include('reports.partials.overall-summary')
 
 <!-- Transactions Table -->
 <div class="card">

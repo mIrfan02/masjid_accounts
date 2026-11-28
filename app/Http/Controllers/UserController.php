@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Http\Requests\UserRequest;
 use App\Models\AuditLog;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -36,7 +37,7 @@ class UserController extends Controller
         ]);
 
         if ($request->has('roles')) {
-            $user->syncRoles($request->roles);
+            $user->syncRoles($this->allowedRoles($request->roles));
         }
 
         AuditLog::record('created', $user, [], $user->toArray());
@@ -58,7 +59,7 @@ class UserController extends Controller
 
     public function update(UserRequest $request, User $user)
     {
-        $oldValues = $user->toArray();
+        $oldValues = $user->toArray() + ['special_access' => $user->getDirectPermissions()->pluck('name')->all()];
         $data = [
             'name' => $request->name,
             'email' => $request->email,
@@ -71,10 +72,19 @@ class UserController extends Controller
         $user->update($data);
 
         if ($request->has('roles')) {
-            $user->syncRoles($request->roles);
+            $user->syncRoles($this->allowedRoles($request->roles));
         }
 
-        AuditLog::record('updated', $user, $oldValues, $user->fresh()->toArray());
+        // Special access can only be approved by the Super Admin
+        if ($request->has('special_access_present') && auth()->user()->hasRole('super-admin')) {
+            $special = array_intersect(
+                (array) $request->input('special_access', []),
+                array_keys(RolesAndPermissionsSeeder::SPECIAL_ACCESS)
+            );
+            $user->syncPermissions(array_values($special));
+        }
+
+        AuditLog::record('updated', $user, $oldValues, $user->fresh()->toArray() + ['special_access' => $user->getDirectPermissions()->pluck('name')->all()]);
         return redirect()->route('users.index')->with('success', 'User updated successfully.');
     }
 
@@ -95,5 +105,12 @@ class UserController extends Controller
         }
         $user->update(['is_active' => !$user->is_active]);
         return back()->with('success', 'Status updated.');
+    }
+
+    // Only a Super Admin may give someone the super-admin role
+    private function allowedRoles(array $roles): array
+    {
+        if (auth()->user()->hasRole('super-admin')) return $roles;
+        return array_values(array_diff($roles, ['super-admin']));
     }
 }

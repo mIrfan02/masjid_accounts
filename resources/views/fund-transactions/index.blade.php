@@ -21,12 +21,12 @@
             <div class="col-md-2">
                 <select name="fund_type" class="form-select form-select-sm">
                     <option value="">All Fund Types</option>
-                    <option value="friday_fund" {{ request('fund_type') === 'friday_fund' ? 'selected' : '' }}>Friday Fund</option>
-                    <option value="welfare_fund" {{ request('fund_type') === 'welfare_fund' ? 'selected' : '' }}>Welfare Fund</option>
-                    <option value="box_fund" {{ request('fund_type') === 'box_fund' ? 'selected' : '' }}>Box Fund</option>
-                    <option value="other_fund" {{ request('fund_type') === 'other_fund' ? 'selected' : '' }}>Other Fund</option>
-                    <option value="ramadan_fund" {{ request('fund_type') === 'ramadan_fund' ? 'selected' : '' }}>Ramadan/Zakat</option>
-                    <option value="student_fee" {{ request('fund_type') === 'student_fee' ? 'selected' : '' }}>Student Fee</option>
+                    <option value="friday" {{ request('fund_type') === 'friday' ? 'selected' : '' }}>Friday Fund</option>
+                    <option value="welfare" {{ request('fund_type') === 'welfare' ? 'selected' : '' }}>Welfare Fund</option>
+                    <option value="box" {{ request('fund_type') === 'box' ? 'selected' : '' }}>Box Fund</option>
+                    <option value="other" {{ request('fund_type') === 'other' ? 'selected' : '' }}>Other Fund</option>
+                    <option value="ramadan_zakat" {{ request('fund_type') === 'ramadan_zakat' ? 'selected' : '' }}>Ramadan/Zakat</option>
+                    <option value="monthly_fee" {{ request('fund_type') === 'monthly_fee' ? 'selected' : '' }}>Student Fee</option>
                 </select>
             </div>
             <div class="col-md-2">
@@ -43,7 +43,7 @@
                 <input type="number" name="year" class="form-control form-control-sm" placeholder="Year" value="{{ request('year') }}" min="2000" max="2100">
             </div>
             <div class="col-md-3">
-                <input type="text" name="search" class="form-control form-control-sm" placeholder="Search person/box..." value="{{ request('search') }}">
+                <input type="text" name="search" class="form-control form-control-sm" placeholder="Search name, phone, box, student, notes..." value="{{ request('search') }}">
             </div>
             <div class="col-md-auto">
                 <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-search me-1"></i>Filter</button>
@@ -101,7 +101,7 @@
                         @if($t->is_secret)
                             <span class="small"><i class="fas fa-user-secret me-1 text-dark"></i>{{ $t->donor_name }}</span>
                         @elseif($t->person)
-                            <a href="{{ route('persons.show', $t->person) }}" class="small text-decoration-none">{{ $t->person->full_name }}</a>
+                            <a href="{{ route('persons.show', $t->person) }}" class="small text-decoration-none">{{ $t->person->display_name }}</a>
                         @elseif($t->boxLocation)
                             <span class="small text-muted"><i class="fas fa-box me-1"></i>{{ $t->boxLocation->box_name }}</span>
                         @elseif($t->student)
@@ -127,9 +127,12 @@
                                 @include('partials.whatsapp', ['url' => $t->whatsapp_url, 'title' => 'Send receipt to donor on WhatsApp (Urdu)'])
                             @endif
                             @if(!$t->is_voided)
+                            @can('edit fund_transactions')
                             <a href="{{ route('fund-transactions.edit', $t) }}" class="btn btn-sm btn-outline-primary" title="Edit">
                                 <i class="fas fa-edit"></i>
                             </a>
+                            @endcan
+                            @can('void fund_transactions')
                             <form method="POST" action="{{ route('fund-transactions.void', $t) }}" class="d-inline"
                                 onsubmit="return confirm('Void this transaction?')">
                                 @csrf
@@ -137,6 +140,7 @@
                                     <i class="fas fa-ban"></i>
                                 </button>
                             </form>
+                            @endcan
                             @else
                             <span class="badge badge-inactive small">Voided</span>
                             @endif
