@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Role permissions on/off. Off = every logged-in user sees every module (see AppServiceProvider).
+    'permissions_enabled' => (bool) env('PERMISSIONS_ENABLED', false),
+
     // Official organization names — used in reports, PDFs and WhatsApp messages
     'masjid_name'   => env('MASJID_NAME', 'Jamia Masjid Anwar-e-Madina'),
     'madrassa_name' => env('MADRASSA_NAME', 'Jamia Zahidia Asrar-ul-Uloom'),
